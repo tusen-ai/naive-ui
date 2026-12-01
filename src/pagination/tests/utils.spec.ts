@@ -643,6 +643,38 @@ describe('pagination', () => {
           })
         )
       })
+      it('should not create quick jump options for huge page counts', () => {
+        const { items } = createPageItemsInfo(500000, 1000000, 9, true)
+        expect(items.map(item => item.type)).toEqual([
+          'page',
+          'fast-backward',
+          'page',
+          'page',
+          'page',
+          'page',
+          'page',
+          'fast-forward',
+          'page'
+        ])
+        expect(items[1].type === 'fast-backward' && items[1].options).toBe(null)
+        expect(items[7].type === 'fast-forward' && items[7].options).toBe(null)
+      })
+      it('should keep quick jump options up to 10000 skipped pages', () => {
+        // pages 2..10001 are hidden behind the fast-backward item
+        const { items } = createPageItemsInfo(10004, 10010, 9, true)
+        expect(items[1].type).toBe('fast-backward')
+        expect(items[1].type === 'fast-backward' && items[1].options).toEqual(
+          Array.from({ length: 10000 }, (_, i) => ({
+            label: `${i + 2}`,
+            value: i + 2
+          }))
+        )
+        const { items: moreItems } = createPageItemsInfo(10005, 10010, 9, true)
+        expect(moreItems[1].type).toBe('fast-backward')
+        expect(
+          moreItems[1].type === 'fast-backward' && moreItems[1].options
+        ).toBe(null)
+      })
     })
   })
 })
