@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-popselect` not updating its value when using a custom `value-field`, closes [#8279](https://github.com/tusen-ai/naive-ui/issues/8279).
+
 ## 2.45.3
 
 `2026-08-28`
