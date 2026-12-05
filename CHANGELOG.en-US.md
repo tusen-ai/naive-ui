@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-tooltip` colors being affected by global `Popover` theme overrides, closes [#8282](https://github.com/tusen-ai/naive-ui/issues/8282).
+
 ## 2.45.3
 
 `2026-08-28`

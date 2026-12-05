@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-tooltip` 颜色受全局 `Popover` 主题覆盖影响的问题，关闭 [#8282](https://github.com/tusen-ai/naive-ui/issues/8282)
+
 ## 2.45.3
 
 `2026-08-28`

@@ -3,9 +3,11 @@ import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
 import type { PopoverInst, PopoverSlots } from '../../popover'
 import type { TooltipTheme, TooltipThemeOverrides } from '../styles'
+import { merge } from 'lodash-es'
 // Tooltip: popover wearing waistcoat
 import { computed, defineComponent, h, ref } from 'vue'
 import { useConfig, useTheme } from '../../_mixins'
+import { omit } from '../../_utils'
 import { NPopover } from '../../popover'
 import { popoverBaseProps } from '../../popover/src/Popover'
 import { tooltipLight } from '../styles'
@@ -51,7 +53,13 @@ export default defineComponent({
       popoverRef: popoverRef as unknown,
       mergedTheme: themeRef,
       popoverThemeOverrides: computed(() => {
-        return themeRef.value.self
+        const { self, peerOverrides } = themeRef.value
+        // Resolved self also contains common and peers from theme overrides.
+        const selfOverrides: TooltipThemeOverrides = self
+        return merge(
+          omit(selfOverrides, ['common', 'peers']),
+          peerOverrides.Popover
+        )
       })
     }
   },
@@ -62,8 +70,8 @@ export default defineComponent({
       {
         ...this.$props,
         theme: mergedTheme.peers.Popover,
-        themeOverrides: mergedTheme.peerOverrides.Popover,
-        builtinThemeOverrides: this.popoverThemeOverrides,
+        themeOverrides: this.popoverThemeOverrides,
+        builtinThemeOverrides: undefined,
         internalExtraClass: internalExtraClass.concat('tooltip'),
         ref: 'popoverRef'
       },
