@@ -143,13 +143,17 @@ export function useScroll(
       activeLeftFixedColumn = nextActiveLeftFixedColumn
     }
   }
-  function deriveActiveRightFixedColumn(): void {
+  function deriveActiveRightFixedColumn(body: HTMLElement): void {
     // target is header element
     const { value: rightFixedColumns } = rightFixedColumnsRef
-    const scrollWidth = Number(props.scrollX)
     const { value: tableWidth } = bodyWidthRef
     if (tableWidth === null)
       return
+    // `scroll-x` sizes the table explicitly. Without it the table is sized by
+    // its content, so the body scroll width tells how far the columns still
+    // have to travel under the right fixed ones.
+    const scrollWidth
+      = props.scrollX !== undefined ? Number(props.scrollX) : body.scrollWidth
     let rightWidth = 0
     let rightActiveFixedColKey: string | number | null = null
     const { value: fixedColumnRightMap } = fixedColumnRightMapRef
@@ -277,7 +281,7 @@ export function useScroll(
       return
     deriveActiveLeftFixedColumn()
     deriveActiveLeftFixedChildrenColumns()
-    deriveActiveRightFixedColumn()
+    deriveActiveRightFixedColumn(body)
     deriveActiveRightFixedChildrenColumns()
   }
   function setHeaderScrollLeft(left: number): void {

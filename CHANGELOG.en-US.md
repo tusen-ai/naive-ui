@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-data-table` right fixed columns never showing the scroll shadow when `scroll-x` is not set, closes [#8269](https://github.com/tusen-ai/naive-ui/issues/8269).
+
 ## 2.45.3
 
 `2026-08-28`

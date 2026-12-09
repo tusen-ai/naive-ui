@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-data-table` 未设置 `scroll-x` 时右侧固定列不显示滚动阴影的问题，关闭 [#8269](https://github.com/tusen-ai/naive-ui/issues/8269)
+
 ## 2.45.3
 
 `2026-08-28`
