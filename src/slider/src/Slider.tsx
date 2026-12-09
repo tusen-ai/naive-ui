@@ -30,7 +30,7 @@ import { useConfig, useFormItem, useTheme, useThemeClass } from '../../_mixins'
 import { call, resolveSlot, useAdjustedTo } from '../../_utils'
 import { sliderLight } from '../styles'
 import style from './styles/index.cssr'
-import { isTouchEvent, useRefs } from './utils'
+import { getPrecision, isTouchEvent, useRefs } from './utils'
 
 export interface ClosestMark {
   value: number
@@ -128,15 +128,12 @@ export default defineComponent({
     const formItem = useFormItem(props)
     const { mergedDisabledRef } = formItem
     const precisionRef = computed(() => {
-      const { step } = props
+      const { step, min } = props
       if (Number(step) <= 0 || step === 'mark')
         return 0
-      const stepString = step.toString()
-      let precision = 0
-      if (stepString.includes('.')) {
-        precision = stepString.length - stepString.indexOf('.') - 1
-      }
-      return precision
+      // Values are `min` plus a multiple of `step`, so they can have as many
+      // decimals as either of them
+      return Math.max(getPrecision(step), getPrecision(min))
     })
     const uncontrolledValueRef = ref(props.defaultValue)
     const controlledValueRef = toRef(props, 'value')
@@ -336,15 +333,17 @@ export default defineComponent({
       // if it is a stepping, priority will be given to the marks
       // on the rail, otherwise take the nearest one
       if (stepping) {
-        const currentStep = Number((currentValue / step).toFixed(precision))
+        const { min } = props
+        // Steps are counted from `min`, like the values `getRoundValue` gives
+        const currentStep = Number(((currentValue - min) / step).toFixed(precision))
         const actualStep = Math.floor(currentStep)
         const leftStep = currentStep > actualStep ? actualStep : actualStep - 1
         const rightStep = currentStep < actualStep ? actualStep : actualStep + 1
         closestMark = getClosestMark(
           currentValue,
           [
-            Number((leftStep * step).toFixed(precision)),
-            Number((rightStep * step).toFixed(precision)),
+            Number((leftStep * step + min).toFixed(precision)),
+            Number((rightStep * step + min).toFixed(precision)),
             ...markValues
           ],
           stepBuffer

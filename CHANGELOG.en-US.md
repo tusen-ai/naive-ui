@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-slider` rounding values and stepping with the arrow keys on multiples of `step` instead of `min` plus multiples of `step`, so with `min` 1.5 and `step` 1 it could not reach 1.5 or 2.5.
+
 ## 2.45.3
 
 `2026-08-28`
