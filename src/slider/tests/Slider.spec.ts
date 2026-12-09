@@ -213,6 +213,73 @@ describe('n-slider', () => {
     wrapper.unmount()
   })
 
+  it('should step from `min` when `min` is not a multiple of `step`', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(NSlider, {
+      props: {
+        min: 1.5,
+        max: 10,
+        step: 1,
+        defaultValue: 1.5,
+        'onUpdate:value': onUpdateValue
+      }
+    })
+    const handle = wrapper.find('.n-slider-handle-wrapper')
+    await handle.trigger('focus')
+    const rail = wrapper.find('.n-slider')
+    await rail.trigger('keydown', { key: 'ArrowRight' })
+    expect(onUpdateValue).toHaveBeenLastCalledWith(2.5)
+    await rail.trigger('keydown', { key: 'ArrowRight' })
+    expect(onUpdateValue).toHaveBeenLastCalledWith(3.5)
+    await rail.trigger('keydown', { key: 'ArrowLeft' })
+    expect(onUpdateValue).toHaveBeenLastCalledWith(2.5)
+    wrapper.unmount()
+
+    const onUpdateValue2 = vi.fn()
+    const wrapper2 = mount(NSlider, {
+      props: {
+        min: 5,
+        max: 95,
+        step: 10,
+        defaultValue: 5,
+        'onUpdate:value': onUpdateValue2
+      }
+    })
+    await wrapper2.find('.n-slider-handle-wrapper').trigger('focus')
+    await wrapper2.find('.n-slider').trigger('keydown', { key: 'ArrowRight' })
+    expect(onUpdateValue2).toHaveBeenLastCalledWith(15)
+    wrapper2.unmount()
+  })
+
+  it('should round a clicked value to the grid that starts at `min`', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(NSlider, {
+      props: {
+        min: 1.5,
+        max: 11.5,
+        step: 1,
+        defaultValue: 5.5,
+        'onUpdate:value': onUpdateValue
+      }
+    })
+    const rail = wrapper.find('.n-slider-handles')
+    ;(rail.element as HTMLElement).getBoundingClientRect = () =>
+      ({ left: 0, width: 100, top: 0, height: 10, right: 100, bottom: 10 }) as DOMRect
+    // 2% of the way along is 1.7, closest to the start of the slider
+    ;(wrapper.find('.n-slider').element as HTMLElement).dispatchEvent(
+      new MouseEvent('mousedown', { clientX: 2 })
+    )
+    await nextTick()
+    expect(onUpdateValue).toHaveBeenLastCalledWith(1.5)
+    // 31% is 4.6, closest to 4.5
+    ;(wrapper.find('.n-slider').element as HTMLElement).dispatchEvent(
+      new MouseEvent('mousedown', { clientX: 31 })
+    )
+    await nextTick()
+    expect(onUpdateValue).toHaveBeenLastCalledWith(4.5)
+    wrapper.unmount()
+  })
+
   it('should have the aria role of "slider"', () => {
     const wrapper = mount(NSlider)
     expect(wrapper.find('.n-slider-handle-wrapper').attributes('role')).toBe(

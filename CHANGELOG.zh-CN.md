@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-slider` 在 `min` 不是 `step` 的整数倍时，取整和方向键步进以 `step` 的倍数而不是 `min` 加 `step` 的倍数计算的问题，例如 `min` 为 1.5、`step` 为 1 时无法取到 1.5 和 2.5
+
 ## 2.45.3
 
 `2026-08-28`
