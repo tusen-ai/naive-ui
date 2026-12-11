@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix hover-triggered Popselect menus staying open after the pointer leaves.
+
 ## 2.45.3
 
 `2026-08-28`

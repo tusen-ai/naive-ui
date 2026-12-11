@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复鼠标移出悬浮触发的 Popselect 菜单后菜单没有关闭的问题
+
 ## 2.45.3
 
 `2026-08-28`

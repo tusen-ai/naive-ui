@@ -41,6 +41,35 @@ describe('n-popselect', () => {
     wrapper.unmount()
   })
 
+  it('closes a hover-triggered menu when the pointer leaves it', async () => {
+    const onUpdateShow = vi.fn()
+    const wrapper = mount(NPopselect, {
+      attachTo: document.body,
+      props: {
+        trigger: 'hover',
+        delay: 0,
+        duration: 0,
+        onUpdateShow,
+        options: [{ label: 'Apple', value: 'apple' }]
+      },
+      slots: { default: () => h('button', 'Open') }
+    })
+
+    try {
+      await wrapper.get('button').trigger('mouseenter')
+      expect(onUpdateShow).toHaveBeenLastCalledWith(true)
+      const menu = document.querySelector('.n-base-select-menu')
+      expect(menu).not.toBeNull()
+      menu!.dispatchEvent(new MouseEvent('mouseenter'))
+      expect(onUpdateShow).toHaveBeenCalledTimes(1)
+      menu!.dispatchEvent(new MouseEvent('mouseleave'))
+      expect(onUpdateShow.mock.calls).toEqual([[true], [false]])
+    }
+    finally {
+      wrapper.unmount()
+    }
+  })
+
   it('should work with `multiple` and `scrollable` prop', async () => {
     const wrapper = mount(NPopselect, {
       attachTo: document.body,
