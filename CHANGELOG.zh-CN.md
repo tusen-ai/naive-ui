@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-pagination` 在 `page-count` 极大时页面卡死的问题，快速跳转按钮隐藏的页数超过 10000 时不再创建快速跳转下拉菜单选项，关闭 [#7171](https://github.com/tusen-ai/naive-ui/issues/7171)
+
 ## 2.45.3
 
 `2026-08-28`

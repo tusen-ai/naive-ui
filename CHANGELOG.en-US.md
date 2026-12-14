@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-pagination` freezing the page when `page-count` is huge: quick jump dropdown options are no longer created for a fast jump button that hides more than 10000 pages, closes [#7171](https://github.com/tusen-ai/naive-ui/issues/7171).
+
 ## 2.45.3
 
 `2026-08-28`

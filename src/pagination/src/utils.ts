@@ -14,6 +14,10 @@ export function getDefaultPageSize(
   return pageSizeOption?.value || 10
 }
 
+// Above this many hidden pages, quick jump dropdown options are not created,
+// since building one option per page freezes the page for huge page counts.
+const MAX_QUICK_JUMP_OPTIONS = 10000
+
 function createPageItemsInfo(
   currentPage: number,
   pageCount: number,
@@ -108,7 +112,7 @@ function createPageItemsInfo(
       active: false,
       label: undefined,
       options: showQuickJumpDropdown
-        ? createRange(firstPage + 1, middleStart - 1)
+        ? createQuickJumpOptions(firstPage + 1, middleStart - 1)
         : null
     })
   }
@@ -138,7 +142,7 @@ function createPageItemsInfo(
       active: false,
       label: undefined,
       options: showQuickJumpDropdown
-        ? createRange(middleEnd + 1, lastPage - 1)
+        ? createQuickJumpOptions(middleEnd + 1, lastPage - 1)
         : null
     })
   }
@@ -199,6 +203,15 @@ function createRange(
     })
   }
   return range
+}
+
+function createQuickJumpOptions(
+  from: number,
+  to: number
+): Array<{ label: string, value: number }> | null {
+  if (to - from + 1 > MAX_QUICK_JUMP_OPTIONS)
+    return null
+  return createRange(from, to)
 }
 
 export { createPageItemsInfo }
