@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-input` and `n-input-number` undo reverting values in previously edited inputs, closes [#8293](https://github.com/tusen-ai/naive-ui/issues/8293).
+
 ## 2.45.3
 
 `2026-08-28`

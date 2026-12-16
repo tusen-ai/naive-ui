@@ -379,7 +379,10 @@ export default defineComponent({
       if (value !== false) {
         const inputElRef = inputInstRef.value?.inputElRef
         if (inputElRef) {
-          inputElRef.value = String(value || '')
+          const nextValue = String(value || '')
+          if (inputElRef.value !== nextValue) {
+            inputElRef.value = nextValue
+          }
         }
         // If value is not changed, the displayed value may be greater than or
         // less than the current value. The derived value is reformatted so the

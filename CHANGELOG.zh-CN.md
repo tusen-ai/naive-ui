@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-input` 和 `n-input-number` 在连续撤销时之前编辑的输入框无法恢复的问题，关闭 [#8293](https://github.com/tusen-ai/naive-ui/issues/8293)
+
 ## 2.45.3
 
 `2026-08-28`

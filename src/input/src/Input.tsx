@@ -237,6 +237,7 @@ export default defineComponent({
     const hoverRef = ref(false)
     const isComposingRef = ref(false)
     const activatedRef = ref(false)
+    let historyInputEl: HTMLInputElement | HTMLTextAreaElement | null = null
     let syncSource: string | null = null
     // placeholder
     const mergedPlaceholderRef = computed<[string, string] | [string]>(() => {
@@ -499,7 +500,9 @@ export default defineComponent({
       index: 0 | 1 = 0,
       event = 'input'
     ): void {
-      const targetValue = (e.target as HTMLInputElement).value
+      const target = e.target as HTMLInputElement | HTMLTextAreaElement
+      const targetValue = target.value
+      const isHistoryInput = target === historyInputEl
       syncMirror(targetValue)
       if (e instanceof InputEvent && !e.isComposing) {
         isComposingRef.value = false
@@ -515,6 +518,9 @@ export default defineComponent({
         return
       focusedInputCursorControl.recordCursor()
       const isIncomingValueValid = allowInput(targetValue)
+      if (isHistoryInput && !isIncomingValueValid) {
+        historyInputEl = null
+      }
       if (isIncomingValueValid) {
         if (!props.pair) {
           if (event === 'input') {
@@ -547,6 +553,47 @@ export default defineComponent({
       if (!isIncomingValueValid) {
         void nextTick(focusedInputCursorControl.restoreCursor)
       }
+      if (isHistoryInput && isIncomingValueValid) {
+        void nextTick(() => {
+          if (historyInputEl === target) {
+            historyInputEl = null
+            vm.$forceUpdate()
+          }
+        })
+      }
+    }
+    function handleBeforeInput(e: InputEvent): void {
+      const { inputType, target } = e
+      if (inputType !== 'historyUndo' && inputType !== 'historyRedo') {
+        historyInputEl = null
+        return
+      }
+      if (
+        target === inputElRef.value
+        || target === inputEl2Ref.value
+        || target === textareaElRef.value
+      ) {
+        historyInputEl = target as HTMLInputElement | HTMLTextAreaElement
+      }
+    }
+    function getRenderInputValue(index: 0 | 1 | 2): string | undefined {
+      const { value } = mergedValueRef
+      const inputEl
+        = index === 2
+          ? textareaElRef.value
+          : index === 1
+            ? inputEl2Ref.value
+            : inputElRef.value
+      if (historyInputEl && historyInputEl === inputEl) {
+        return historyInputEl.value
+      }
+      if (index === 2) {
+        return value as string | undefined
+      }
+      if (Array.isArray(value)) {
+        return value[index]
+      }
+      return index === 0 ? (value as string | undefined) : undefined
     }
     function allowInput(value: string): boolean {
       const { countGraphemes, maxlength, minlength } = props
@@ -1068,6 +1115,8 @@ export default defineComponent({
       handleCompositionStart,
       handleCompositionEnd,
       handleInput,
+      handleBeforeInput,
+      getRenderInputValue,
       handleInputBlur,
       handleInputFocus,
       handleWrapperBlur,
@@ -1194,7 +1243,7 @@ export default defineComponent({
                         autofocus={this.autofocus}
                         rows={Number(this.rows)}
                         placeholder={this.placeholder as string | undefined}
-                        value={this.mergedValue as string | undefined}
+                        value={this.getRenderInputValue(2)}
                         disabled={this.mergedDisabled}
                         maxlength={countGraphemes ? undefined : this.maxlength}
                         minlength={countGraphemes ? undefined : this.minlength}
@@ -1214,6 +1263,7 @@ export default defineComponent({
                           this.handleInputFocus(e, 2)
                         }}
                         onInput={this.handleInput}
+                        onBeforeinput={this.handleBeforeInput}
                         onChange={this.handleChange}
                         onScroll={this.handleTextAreaScroll}
                       />
@@ -1278,11 +1328,7 @@ export default defineComponent({
                 disabled={this.mergedDisabled}
                 maxlength={countGraphemes ? undefined : this.maxlength}
                 minlength={countGraphemes ? undefined : this.minlength}
-                value={
-                  Array.isArray(this.mergedValue)
-                    ? this.mergedValue[0]
-                    : (this.mergedValue as any)
-                }
+                value={this.getRenderInputValue(0)}
                 readonly={this.readonly as any}
                 autofocus={this.autofocus}
                 size={this.attrSize}
@@ -1293,6 +1339,7 @@ export default defineComponent({
                 onInput={(e) => {
                   this.handleInput(e, 0)
                 }}
+                onBeforeinput={this.handleBeforeInput}
                 onChange={(e) => {
                   this.handleChange(e, 0)
                 }}
@@ -1412,11 +1459,7 @@ export default defineComponent({
                 disabled={this.mergedDisabled}
                 maxlength={countGraphemes ? undefined : this.maxlength}
                 minlength={countGraphemes ? undefined : this.minlength}
-                value={
-                  Array.isArray(this.mergedValue)
-                    ? this.mergedValue[1]
-                    : undefined
-                }
+                value={this.getRenderInputValue(1)}
                 readonly={this.readonly as any}
                 style={this.textDecorationStyle[1] as any}
                 onBlur={this.handleInputBlur}
@@ -1426,6 +1469,7 @@ export default defineComponent({
                 onInput={(e) => {
                   this.handleInput(e, 1)
                 }}
+                onBeforeinput={this.handleBeforeInput}
                 onChange={(e) => {
                   this.handleChange(e, 1)
                 }}
