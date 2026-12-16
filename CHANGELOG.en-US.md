@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-input` overwriting a native cross-input undo when focus returns before the input event, and stop `n-input-number` from rewriting an unchanged value on blur, closes [#8293](https://github.com/tusen-ai/naive-ui/issues/8293).
+
 ## 2.45.3
 
 `2026-08-28`

@@ -379,7 +379,11 @@ export default defineComponent({
       if (value !== false) {
         const inputElRef = inputInstRef.value?.inputElRef
         if (inputElRef) {
-          inputElRef.value = String(value || '')
+          const nextValue = String(value || '')
+          // Rewriting the same string still clears Chromium's native undo stack.
+          if (inputElRef.value !== nextValue) {
+            inputElRef.value = nextValue
+          }
         }
         // If value is not changed, the displayed value may be greater than or
         // less than the current value. The derived value is reformatted so the
