@@ -326,4 +326,46 @@ describe('n-input', () => {
     expect(onSelect).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+
+  it('should not overwrite a native undo when focus returns before the input event', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(NInput, {
+      attachTo: document.body,
+      props: {
+        value: 'aaa',
+        onUpdateValue
+      }
+    })
+    const input = wrapper.find('input').element
+    input.dispatchEvent(
+      new InputEvent('beforeinput', {
+        bubbles: true,
+        inputType: 'historyUndo'
+      })
+    )
+    // Chromium has already reverted the DOM value when focus comes back.
+    input.value = 'a'
+    await wrapper.find('input').trigger('focus')
+    expect(input.value).toBe('a')
+    input.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        inputType: 'historyUndo'
+      })
+    )
+    await wrapper.find('input').trigger('input')
+    expect(onUpdateValue).toHaveBeenCalledWith('a', { source: 0 })
+    wrapper.unmount()
+  })
+
+  it('should still sync the input element when the bound value changes', async () => {
+    const wrapper = mount(NInput, {
+      props: {
+        value: 'aaa'
+      }
+    })
+    await wrapper.setProps({ value: 'bbb' })
+    expect(wrapper.find('input').element.value).toBe('bbb')
+    wrapper.unmount()
+  })
 })

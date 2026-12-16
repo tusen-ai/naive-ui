@@ -234,6 +234,10 @@ export default defineComponent({
     const { mergedSizeRef, mergedDisabledRef, mergedStatusRef } = formItem
     // states
     const focusedRef = ref(false)
+    // Chromium applies a cross-input undo/redo to the DOM before it moves focus
+    // back and before it fires input. The focus re-render must not write the
+    // old model value back into the element, or the undo is lost (#8293).
+    let historyUndoRedoPending = false
     const hoverRef = ref(false)
     const isComposingRef = ref(false)
     const activatedRef = ref(false)
@@ -500,6 +504,7 @@ export default defineComponent({
       event = 'input'
     ): void {
       const targetValue = (e.target as HTMLInputElement).value
+      historyUndoRedoPending = false
       syncMirror(targetValue)
       if (e instanceof InputEvent && !e.isComposing) {
         isComposingRef.value = false
@@ -588,6 +593,17 @@ export default defineComponent({
       }
       dealWithEvent(e, 'blur')
       currentFocusedInputRef.value = null
+    }
+    function handleBeforeInput(e: InputEvent): void {
+      if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+        historyUndoRedoPending = true
+      }
+    }
+    function syncNativeValue(
+      el: HTMLInputElement | HTMLTextAreaElement | null,
+      value: string | undefined
+    ): string | undefined {
+      return historyUndoRedoPending && el ? el.value : value
     }
     function handleInputFocus(e: FocusEvent, index: number): void {
       doUpdateValueFocus(e)
@@ -1066,6 +1082,8 @@ export default defineComponent({
       // methods
       handleTextAreaScroll,
       handleCompositionStart,
+      handleBeforeInput,
+      syncNativeValue,
       handleCompositionEnd,
       handleInput,
       handleInputBlur,
@@ -1148,6 +1166,7 @@ export default defineComponent({
         onMousedown={this.handleMouseDown}
         onMouseenter={this.handleMouseEnter}
         onMouseleave={this.handleMouseLeave}
+        onBeforeinput={this.handleBeforeInput}
         onCompositionstart={this.handleCompositionStart}
         onCompositionend={this.handleCompositionEnd}
         onKeyup={this.handleWrapperKeyup}
@@ -1194,7 +1213,10 @@ export default defineComponent({
                         autofocus={this.autofocus}
                         rows={Number(this.rows)}
                         placeholder={this.placeholder as string | undefined}
-                        value={this.mergedValue as string | undefined}
+                        value={this.syncNativeValue(
+                          this.textareaElRef,
+                          this.mergedValue as string | undefined
+                        )}
                         disabled={this.mergedDisabled}
                         maxlength={countGraphemes ? undefined : this.maxlength}
                         minlength={countGraphemes ? undefined : this.minlength}
@@ -1278,11 +1300,12 @@ export default defineComponent({
                 disabled={this.mergedDisabled}
                 maxlength={countGraphemes ? undefined : this.maxlength}
                 minlength={countGraphemes ? undefined : this.minlength}
-                value={
+                value={this.syncNativeValue(
+                  this.inputElRef,
                   Array.isArray(this.mergedValue)
                     ? this.mergedValue[0]
                     : (this.mergedValue as any)
-                }
+                )}
                 readonly={this.readonly as any}
                 autofocus={this.autofocus}
                 size={this.attrSize}
@@ -1412,11 +1435,12 @@ export default defineComponent({
                 disabled={this.mergedDisabled}
                 maxlength={countGraphemes ? undefined : this.maxlength}
                 minlength={countGraphemes ? undefined : this.minlength}
-                value={
+                value={this.syncNativeValue(
+                  this.inputEl2Ref,
                   Array.isArray(this.mergedValue)
                     ? this.mergedValue[1]
                     : undefined
-                }
+                )}
                 readonly={this.readonly as any}
                 style={this.textDecorationStyle[1] as any}
                 onBlur={this.handleInputBlur}
