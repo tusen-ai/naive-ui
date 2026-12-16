@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-input` 在跨输入框原生撤销时，焦点回到输入框后把已撤销的值写回去的问题，并避免 `n-input-number` 在失焦且显示值未变时重写输入框，关闭 [#8293](https://github.com/tusen-ai/naive-ui/issues/8293)
+
 ## 2.45.3
 
 `2026-08-28`
