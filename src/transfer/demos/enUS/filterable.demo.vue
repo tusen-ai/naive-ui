@@ -18,9 +18,9 @@ function createValues() {
 }
 
 const options1 = createOptions()
-const value1 = ref(createValues())
+const value1 = ref<Array<string | number>>(createValues())
 const options2 = createOptions()
-const value2 = ref(createValues())
+const value2 = ref<Array<string | number>>(createValues())
 </script>
 
 <template>

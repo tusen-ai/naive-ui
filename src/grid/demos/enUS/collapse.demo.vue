@@ -16,10 +16,26 @@ const showSuffix = ref(true)
 <template>
   <n-grid :cols="2">
     <n-form-item-gi label="Item Count">
-      <n-input-number v-model:value="gridItemCount" :min="1" />
+      <n-input-number
+        :value="gridItemCount"
+        :min="1"
+        @update:value="
+          (v) => {
+            if (v !== null) gridItemCount = v
+          }
+        "
+      />
     </n-form-item-gi>
     <n-form-item-gi label="Max Rows After Collapsed">
-      <n-input-number v-model:value="gridCollapsedRows" :min="1" />
+      <n-input-number
+        :value="gridCollapsedRows"
+        :min="1"
+        @update:value="
+          (v) => {
+            if (v !== null) gridCollapsedRows = v
+          }
+        "
+      />
     </n-form-item-gi>
     <n-form-item-gi label="Show Suffix Node">
       <n-switch v-model:value="showSuffix" />

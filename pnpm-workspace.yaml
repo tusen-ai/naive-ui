@@ -4,11 +4,24 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - vueuc@0.4.66
+  - typescript@7.1.2
+  - '@typescript/typescript-*'
+  - '@vue/content-mapper@4.0.0-alpha.13'
 onlyBuiltDependencies:
   - esbuild
 overrides:
   cssstyle: 5.2.1
   vite: ^8.0.10
+packageExtensions:
+  '@antfu/eslint-config':
+    dependencies:
+      typescript: npm:@typescript/typescript6@^6.0.2
+  eslint-plugin-perfectionist:
+    dependencies:
+      typescript: npm:@typescript/typescript6@^6.0.2
+  eslint-plugin-command:
+    dependencies:
+      typescript: npm:@typescript/typescript6@^6.0.2
 peerDependencyRules:
   ignoreMissing:
     - '@babel/core'

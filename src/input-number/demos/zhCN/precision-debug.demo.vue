@@ -5,7 +5,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const v = ref(1)
+const v = ref<number | null>(1)
 
 function check() {
   if (v.value === null) {

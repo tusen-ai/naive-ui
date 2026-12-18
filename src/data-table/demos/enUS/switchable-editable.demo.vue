@@ -131,7 +131,7 @@ const columns = [
 
 <template>
   <n-data-table
-    :key="(row: RowData) => row.key"
+    :row-key="(row: RowData) => row.key"
     :columns="columns"
     :data="data"
     :pagination="paginationRef"

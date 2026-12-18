@@ -7,7 +7,7 @@ Set `update-value-on-input` to `false`, the value won't be changed on input.
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(35)
+const value = ref<number | null>(35)
 </script>
 
 <template>

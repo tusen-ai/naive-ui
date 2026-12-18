@@ -16,8 +16,24 @@ const marks = {
   <n-space vertical>
     <n-slider v-model:value="value" range :marks="marks" :step="10" />
     <n-space>
-      <n-input-number v-model:value="value[0]" size="small" />
-      <n-input-number v-model:value="value[1]" size="small" />
+      <n-input-number
+        :value="value[0]"
+        size="small"
+        @update:value="
+          (v) => {
+            if (v !== null) value[0] = v
+          }
+        "
+      />
+      <n-input-number
+        :value="value[1]"
+        size="small"
+        @update:value="
+          (v) => {
+            if (v !== null) value[1] = v
+          }
+        "
+      />
     </n-space>
   </n-space>
 </template>

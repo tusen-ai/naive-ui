@@ -9,6 +9,12 @@
     "module": "es6",
     "noEmit": true
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "./**/*.vue"],
-  "exclude": ["./**/*.spec.*"]
+  "include": ["./**/*.ts", "./**/*.tsx", "./**/*.vue", "../volar.d.ts"],
+  "exclude": ["./**/*.spec.*"],
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"]
+    }
+  ]
 }

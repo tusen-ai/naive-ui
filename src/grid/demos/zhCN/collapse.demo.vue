@@ -16,10 +16,26 @@ const showSuffix = ref(true)
 <template>
   <n-grid :cols="2">
     <n-form-item-gi label="数量">
-      <n-input-number v-model:value="gridItemCount" :min="1" />
+      <n-input-number
+        :value="gridItemCount"
+        :min="1"
+        @update:value="
+          (v) => {
+            if (v !== null) gridItemCount = v
+          }
+        "
+      />
     </n-form-item-gi>
     <n-form-item-gi label="折叠后行数">
-      <n-input-number v-model:value="gridCollapsedRows" :min="1" />
+      <n-input-number
+        :value="gridCollapsedRows"
+        :min="1"
+        @update:value="
+          (v) => {
+            if (v !== null) gridCollapsedRows = v
+          }
+        "
+      />
     </n-form-item-gi>
     <n-form-item-gi label="打开后缀节点">
       <n-switch v-model:value="showSuffix" />
