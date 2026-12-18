@@ -66,7 +66,7 @@ const renderLabel: TransferRenderTargetLabel = function ({ option }) {
   )
 }
 
-const value = ref([options[0].value])
+const value = ref<Array<string | number>>([options[0].value])
 </script>
 
 <template>

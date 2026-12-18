@@ -7,7 +7,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const timestamp = ref(null)
+const timestamp = ref<number | null>(null)
 </script>
 
 <template>

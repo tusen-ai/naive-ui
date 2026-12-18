@@ -37,23 +37,23 @@ function genOptions(depth = 2, iterator = 1, prefix = ''): any {
 }
 
 const model = ref({
-  inputValue: null,
+  inputValue: null as string | null,
   selectValue: null,
   autoCompleteValue: '',
   dynamicTagsValue: ['teacher', 'frontend'],
   cascaderValue: null,
-  datetimeValue: null,
+  datetimeValue: null as number | null,
   switchValue: false,
   checkboxValue: false,
-  checkboxGroupValue: null,
+  checkboxGroupValue: null as Array<string | number> | null,
   radioValue: 'Definitely Maybe',
   radioGroupValue: null,
   radioButtonGroupValue: null,
-  inputNumberValue: null,
+  inputNumberValue: null as number | null,
   timePickerValue: null,
   colorValue: null,
   sliderValue: 0,
-  transferValue: null
+  transferValue: null as Array<string | number> | null
 })
 
 const updateDisabled = ref(false)

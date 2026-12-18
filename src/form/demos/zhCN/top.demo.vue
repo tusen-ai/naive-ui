@@ -14,23 +14,23 @@ const message = useMessage()
 const size = ref<FormSize>('medium')
 
 const model = ref({
-  inputValue: null,
-  textareaValue: null,
+  inputValue: null as string | null,
+  textareaValue: null as string | null,
   selectValue: null,
   multipleSelectValue: null,
-  datetimeValue: null,
+  datetimeValue: null as number | null,
   nestedValue: {
     path1: null,
     path2: null
   },
   switchValue: false,
-  checkboxGroupValue: null,
+  checkboxGroupValue: null as Array<string | number> | null,
   radioGroupValue: null,
   radioButtonGroupValue: null,
-  inputNumberValue: null,
+  inputNumberValue: null as number | null,
   timePickerValue: null,
   sliderValue: 0,
-  transferValue: null
+  transferValue: null as Array<string | number> | null
 })
 
 const generalOptions = ['groode', 'veli good', 'emazing', 'lidiculous'].map(

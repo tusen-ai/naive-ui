@@ -5,7 +5,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const cities = ref(null)
+const cities = ref<(string | number)[] | null>(null)
 </script>
 
 <template>

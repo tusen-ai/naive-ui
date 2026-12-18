@@ -6,7 +6,7 @@
 import { unstableInputRtl } from 'naive-ui'
 import { ref } from 'vue'
 
-const value = ref(null)
+const value = ref<string | null>(null)
 const rtlEnabled = ref(false)
 const rtlStyles = [unstableInputRtl]
 </script>

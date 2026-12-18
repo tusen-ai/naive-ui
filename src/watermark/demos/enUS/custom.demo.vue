@@ -102,7 +102,16 @@ const textAlign = ref<'left' | 'center' | 'right'>('left')
       <n-grid :cols="2" :x-gap="12">
         <n-grid-item>
           <n-form-item label="Font Size">
-            <n-input-number v-model:value="fontSize" :min="8" :max="32" />
+            <n-input-number
+              :value="fontSize"
+              :min="8"
+              :max="32"
+              @update:value="
+                (v) => {
+                  if (v !== null) fontSize = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
@@ -125,10 +134,15 @@ const textAlign = ref<'left' | 'center' | 'right'>('left')
         <n-grid-item>
           <n-form-item label="Font Weight">
             <n-input-number
-              v-model:value="fontWeight"
+              :value="fontWeight"
               :min="100"
               :max="900"
               :step="100"
+              @update:value="
+                (v) => {
+                  if (v !== null) fontWeight = v
+                }
+              "
             />
           </n-form-item>
         </n-grid-item>
@@ -149,42 +163,101 @@ const textAlign = ref<'left' | 'center' | 'right'>('left')
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="Line Height">
-            <n-input-number v-model:value="lineHeight" :min="1" />
+            <n-input-number
+              :value="lineHeight"
+              :min="1"
+              @update:value="
+                (v) => {
+                  if (v !== null) lineHeight = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="Height">
-            <n-input-number v-model:value="height" :min="1" />
+            <n-input-number
+              :value="height"
+              :min="1"
+              @update:value="
+                (v) => {
+                  if (v !== null) height = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="Width">
-            <n-input-number v-model:value="width" :min="1" />
+            <n-input-number
+              :value="width"
+              :min="1"
+              @update:value="
+                (v) => {
+                  if (v !== null) width = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="X-axis Gap">
-            <n-input-number v-model:value="xGap" />
+            <n-input-number
+              :value="xGap"
+              @update:value="
+                (v) => {
+                  if (v !== null) xGap = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="Y-axis Gap">
-            <n-input-number v-model:value="yGap" />
+            <n-input-number
+              :value="yGap"
+              @update:value="
+                (v) => {
+                  if (v !== null) yGap = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="X-axis Offset">
-            <n-input-number v-model:value="xOffset" />
+            <n-input-number
+              :value="xOffset"
+              @update:value="
+                (v) => {
+                  if (v !== null) xOffset = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="Y-axis Offset">
-            <n-input-number v-model:value="yOffset" />
+            <n-input-number
+              :value="yOffset"
+              @update:value="
+                (v) => {
+                  if (v !== null) yOffset = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>
           <n-form-item label="Z-index">
-            <n-input-number v-model:value="zIndex" />
+            <n-input-number
+              :value="zIndex"
+              @update:value="
+                (v) => {
+                  if (v !== null) zIndex = v
+                }
+              "
+            />
           </n-form-item>
         </n-grid-item>
         <n-grid-item>

@@ -9,7 +9,7 @@ import { ref } from 'vue'
 
 const scrollContainer = ref<HTMLElement | undefined>(undefined)
 
-const target = () => scrollContainer.value
+const target = () => scrollContainer.value!
 </script>
 
 <template>

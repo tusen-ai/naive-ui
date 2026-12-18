@@ -7,10 +7,10 @@ You can customize some shorcut buttons.
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const ts1 = ref(null)
+const ts1 = ref<number | null>(null)
 const ts2 = ref(1183135260000)
-const range1 = ref(null)
-const range2 = ref(null)
+const range1 = ref<[number, number] | null>(null)
+const range2 = ref<[number, number] | null>(null)
 const shortcuts = {
   'Honey birthday': 1631203200000,
   Yesterday: () => new Date().getTime() - 24 * 60 * 60 * 1000

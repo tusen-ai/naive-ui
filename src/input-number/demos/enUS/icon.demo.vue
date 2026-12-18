@@ -7,7 +7,7 @@ Add prefix and suffix contents.
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(0)
+const value = ref<number | null>(0)
 </script>
 
 <template>

@@ -7,7 +7,7 @@ Input element has some special attributes, such as `auto-complete` or `type`. Yo
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(null)
+const value = ref<string | null>(null)
 </script>
 
 <template>

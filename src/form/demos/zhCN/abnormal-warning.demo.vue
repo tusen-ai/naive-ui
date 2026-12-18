@@ -12,7 +12,7 @@ import { ref } from 'vue'
 const formRef = ref<FormInst | null>(null)
 const message = useMessage()
 const formValue = ref({
-  count: undefined
+  count: undefined as number | null | undefined
 })
 
 const rules = {

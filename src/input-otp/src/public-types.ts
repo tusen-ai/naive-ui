@@ -1,4 +1,4 @@
-import type { VNode } from 'vue'
+import type { ComponentPublicInstance, VNode } from 'vue'
 import type { InputInst } from '../../components'
 import type { InputProps } from '../../input/src/Input'
 
@@ -18,7 +18,10 @@ export interface InputOtpSlots {
   default?: InputOtpDefaultSlot
 }
 export type InputOtpDefaultSlot = (
-  props: InputProps & { index: number, ref: (inst: InputInst) => void }
+  props: InputProps & {
+    index: number
+    ref: (inst: Element | ComponentPublicInstance | InputInst | null) => void
+  }
 ) => VNode[]
 export type InputOtpOnFinish = (value: string[]) => void
 export interface InputOtpOnUpdateValueMeta {

@@ -5,7 +5,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(0)
+const value = ref<number | null>(0)
 const disabled = ref(true)
 </script>
 

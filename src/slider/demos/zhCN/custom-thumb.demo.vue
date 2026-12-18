@@ -20,6 +20,14 @@ const value = ref(50)
         </n-icon-wrapper>
       </template>
     </n-slider>
-    <n-input-number v-model:value="value" size="small" />
+    <n-input-number
+      :value="value"
+      size="small"
+      @update:value="
+        (v) => {
+          if (v !== null) value = v
+        }
+      "
+    />
   </n-space>
 </template>

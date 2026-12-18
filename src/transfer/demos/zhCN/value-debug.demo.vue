@@ -14,7 +14,7 @@ function createOptions() {
 }
 
 const options = createOptions()
-const value = ref([9999, 9998, 9997])
+const value = ref<Array<string | number>>([9999, 9998, 9997])
 </script>
 
 <template>

@@ -12,11 +12,16 @@ const split = ref<number>(0.8)
 <template>
   <n-flex vertical>
     <NInputNumber
-      v-model:value="split"
+      :value="split"
       :step="0.1"
       clearable
       :max="1"
       :min="0"
+      @update:value="
+        (v) => {
+          if (v !== null) split = v
+        }
+      "
     />
     <NSplit v-model:size="split" style="height: 200px">
       <template #1>

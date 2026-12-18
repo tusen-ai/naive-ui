@@ -9,7 +9,7 @@ Note: When using `clearable`, `suffix` and `loading` at the same time, and `load
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(null)
+const value = ref<string | null>(null)
 </script>
 
 <template>

@@ -7,7 +7,7 @@ Basic use of `n-input`.
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(null)
+const value = ref<string | null>(null)
 </script>
 
 <template>

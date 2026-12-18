@@ -13,7 +13,7 @@ const formRef = ref<FormInst | null>(null)
 const message = useMessage()
 
 const formValue = ref({
-  passcode: null
+  passcode: null as string[] | null
 })
 
 const rules: FormRules = {

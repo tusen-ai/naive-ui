@@ -7,7 +7,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(35)
+const value = ref<number | null>(35)
 </script>
 
 <template>

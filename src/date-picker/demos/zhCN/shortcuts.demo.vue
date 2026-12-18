@@ -7,10 +7,10 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const ts1 = ref(null)
+const ts1 = ref<number | null>(null)
 const ts2 = ref(1183135260000)
-const range1 = ref(null)
-const range2 = ref(null)
+const range1 = ref<[number, number] | null>(null)
+const range2 = ref<[number, number] | null>(null)
 const shortcuts = {
   亲爱的生日: 1631203200000,
   派对日: 1629216000000,
