@@ -465,4 +465,143 @@ describe('n-split', () => {
     expect(wrapper.find('.n-split__resize-indicator').exists()).toBe(false)
     wrapper.unmount()
   })
+
+  it('should not call onUpdateSize on click without drag when `lazy` is true', async () => {
+    const onUpdateSize = vi.fn()
+    const onDragStart = vi.fn()
+    const onDragEnd = vi.fn()
+    const wrapper = mount(NSplit, {
+      props: {
+        defaultSize: 0.5,
+        lazy: true,
+        onUpdateSize,
+        onDragStart,
+        onDragEnd
+      },
+      slots: {
+        1: () => 'Pane 1',
+        2: () => 'Pane 2'
+      }
+    })
+
+    const splitEl = wrapper.find('.n-split').element
+    const trigger = wrapper.find('.n-split__resize-trigger-wrapper')
+    mockElementRect(splitEl, { left: 0, top: 0, width: 203, height: 100 })
+    mockElementRect(trigger.element, {
+      left: 100,
+      top: 0,
+      width: 3,
+      height: 100
+    })
+
+    await trigger.trigger('mousedown', { clientX: 101 })
+    expect(onDragStart).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('.n-split__resize-indicator').exists()).toBe(true)
+
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+    await nextTick()
+
+    expect(onDragEnd).toHaveBeenCalledTimes(1)
+    expect(onUpdateSize).not.toHaveBeenCalled()
+    expect(wrapper.find('.n-split__resize-indicator').exists()).toBe(false)
+    expect(wrapper.find('.n-split-pane-1').attributes('style')).toContain(
+      'flex: 0 0 calc(50%'
+    )
+    wrapper.unmount()
+  })
+
+  it('should work with controlled `size` and `onUpdate:size` when `lazy` is true', async () => {
+    const onUpdateSize = vi.fn()
+    const wrapper = mount(NSplit, {
+      props: {
+        size: 0.4,
+        lazy: true,
+        'onUpdate:size': (value: number | string) => {
+          onUpdateSize(value)
+          void wrapper.setProps({ size: value })
+        }
+      },
+      slots: {
+        1: () => 'Pane 1',
+        2: () => 'Pane 2'
+      }
+    })
+
+    const splitEl = wrapper.find('.n-split').element
+    const trigger = wrapper.find('.n-split__resize-trigger-wrapper')
+    mockElementRect(splitEl, { left: 0, top: 0, width: 203, height: 100 })
+    mockElementRect(trigger.element, {
+      left: 80,
+      top: 0,
+      width: 3,
+      height: 100
+    })
+
+    await trigger.trigger('mousedown', { clientX: 81 })
+    document.body.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: 121 })
+    )
+    await nextTick()
+
+    expect(onUpdateSize).not.toHaveBeenCalled()
+    expect(wrapper.find('.n-split-pane-1').attributes('style')).toContain(
+      'flex: 0 0 calc(40%'
+    )
+
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+    await nextTick()
+
+    expect(onUpdateSize).toHaveBeenCalledTimes(1)
+    expect(onUpdateSize).toHaveBeenCalledWith(0.6)
+    expect(wrapper.find('.n-split-pane-1').attributes('style')).toContain(
+      'flex: 0 0 calc(60%'
+    )
+    wrapper.unmount()
+  })
+
+  it('should clean up listeners and cursor without committing size when unmounted mid-drag in `lazy` mode', async () => {
+    const onUpdateSize = vi.fn()
+    const onDragEnd = vi.fn()
+    const wrapper = mount(NSplit, {
+      props: {
+        defaultSize: 0.5,
+        lazy: true,
+        onUpdateSize,
+        onDragEnd
+      },
+      slots: {
+        1: () => 'Pane 1',
+        2: () => 'Pane 2'
+      }
+    })
+
+    const splitEl = wrapper.find('.n-split').element
+    const trigger = wrapper.find('.n-split__resize-trigger-wrapper')
+    mockElementRect(splitEl, { left: 0, top: 0, width: 203, height: 100 })
+    mockElementRect(trigger.element, {
+      left: 100,
+      top: 0,
+      width: 3,
+      height: 100
+    })
+
+    await trigger.trigger('mousedown', { clientX: 101 })
+    expect(document.body.style.cursor).toBe('col-resize')
+    document.body.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: 151 })
+    )
+    await nextTick()
+
+    wrapper.unmount()
+    expect(document.body.style.cursor).toBe('')
+
+    document.body.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: 171 })
+    )
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+    await nextTick()
+
+    expect(onUpdateSize).not.toHaveBeenCalled()
+    expect(onDragEnd).not.toHaveBeenCalled()
+  })
 })

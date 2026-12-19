@@ -6,7 +6,16 @@ import type { SplitOnUpdateSize } from './types'
 import { off, on } from 'evtd'
 import { depx } from 'seemly'
 import { useMergedState } from 'vooks'
-import { computed, defineComponent, h, ref, toRef, watchEffect } from 'vue'
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  ref,
+  toRef,
+  watch,
+  watchEffect
+} from 'vue'
 import { useTheme, useThemeClass } from '../../_mixins'
 import useConfig from '../../_mixins/use-config'
 import { call, resolveSlot } from '../../_utils'
@@ -148,10 +157,29 @@ export default defineComponent({
     })
 
     let offset = 0
+    let activeCleanupDrag: (() => void) | null = null
+    const cleanupDrag = (): void => {
+      activeCleanupDrag?.()
+      activeCleanupDrag = null
+      pendingSizeRef.value = null
+      indicatorStyleRef.value = {}
+      isDraggingRef.value = false
+      document.body.style.cursor = ''
+    }
+    onBeforeUnmount(cleanupDrag)
+    watch(
+      () => props.disabled,
+      (disabled) => {
+        if (disabled) {
+          cleanupDrag()
+        }
+      }
+    )
+
     const handleMouseDown = (e: MouseEvent): void => {
       e.preventDefault()
+      cleanupDrag()
       isDraggingRef.value = true
-      pendingSizeRef.value = null
       if (props.onDragStart)
         props.onDragStart(e)
       const mouseMoveEvent = 'mousemove'
@@ -162,17 +190,17 @@ export default defineComponent({
           props.onDragMove(e)
       }
       const onMouseUp = (): void => {
-        if (props.lazy && pendingSizeRef.value !== null) {
-          doUpdateSize(pendingSizeRef.value)
+        const pendingSize = pendingSizeRef.value
+        cleanupDrag()
+        if (props.lazy && pendingSize !== null) {
+          doUpdateSize(pendingSize)
         }
-        pendingSizeRef.value = null
-        indicatorStyleRef.value = {}
-        off(mouseMoveEvent, document, onMouseMove)
-        off(mouseUpEvent, document, onMouseUp)
-        isDraggingRef.value = false
         if (props.onDragEnd)
           props.onDragEnd(e)
-        document.body.style.cursor = ''
+      }
+      activeCleanupDrag = () => {
+        off(mouseMoveEvent, document, onMouseMove)
+        off(mouseUpEvent, document, onMouseUp)
       }
       document.body.style.cursor = resizeTriggerWrapperStyle.value.cursor
       on(mouseMoveEvent, document, onMouseMove)
@@ -188,10 +216,10 @@ export default defineComponent({
           offset = elRect.top - e.clientY
         }
       }
-      updateSize(e)
+      updateSize(e, false)
     }
 
-    function updateSize(event: MouseEvent): void {
+    function updateSize(event: MouseEvent, shouldUpdatePending = true): void {
       const containerRect
         = resizeTriggerElRef.value?.parentElement?.getBoundingClientRect()
       if (!containerRect)
@@ -231,7 +259,9 @@ export default defineComponent({
         newSize = nextPxSize / containerUsableSize
       }
       if (props.lazy) {
-        pendingSizeRef.value = newSize
+        if (shouldUpdatePending) {
+          pendingSizeRef.value = newSize
+        }
         indicatorStyleRef.value
           = direction === 'horizontal'
             ? {
@@ -248,6 +278,8 @@ export default defineComponent({
               }
       }
       else {
+        pendingSizeRef.value = null
+        indicatorStyleRef.value = {}
         doUpdateSize(newSize)
       }
     }
@@ -309,7 +341,7 @@ export default defineComponent({
             ])}
           </div>
         )}
-        {this.lazy && this.isDragging && (
+        {!this.disabled && this.lazy && this.isDragging && (
           <div
             class={`${this.mergedClsPrefix}-split__resize-indicator`}
             style={this.indicatorStyle}
