@@ -5,6 +5,7 @@ import { c, cB, cE, cM } from '../../../_utils/cssr'
 // --n-resize-trigger-color-hover
 // --n-bezier
 export default cB('split', `
+  position: relative;
   display: flex;
   width: 100%;
   height: 100%;
@@ -32,5 +33,11 @@ export default cB('split', `
     c('&:hover', `
       background-color: var(--n-resize-trigger-color-hover);
     `)
-  ])
+  ]),
+  cE('resize-indicator', `
+    position: absolute;
+    background-color: var(--n-resize-trigger-color-hover);
+    pointer-events: none;
+    z-index: 1;
+  `)
 ])

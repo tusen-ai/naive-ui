@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Feats
+
+- `n-split` adds `lazy` prop to defer pane resizing until dragging ends.
+
 ## 2.45.3
 
 `2026-08-28`

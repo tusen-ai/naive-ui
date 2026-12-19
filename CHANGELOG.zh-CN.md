@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Feats
+
+- `n-split` 新增 `lazy` 属性，支持延迟更新面板尺寸直到拖拽结束
+
 ## 2.45.3
 
 `2026-08-28`
