@@ -34,10 +34,7 @@ export const splitProps = {
   onUpdateSize: [Function, Array] as PropType<
     SplitOnUpdateSize | SplitOnUpdateSize[]
   >,
-  lazy: {
-    type: Boolean as PropType<boolean>,
-    default: false
-  },
+  lazy: Boolean,
   size: [String, Number] as PropType<string | number>,
   min: {
     type: [String, Number] as PropType<string | number>,
@@ -99,7 +96,7 @@ export default defineComponent({
     if (props.watchProps?.includes('defaultSize')) {
       watchEffect(() => (uncontrolledSizeRef.value = props.defaultSize))
     }
-    // Update controlled or uncontrolled size values
+    // use to update controlled or uncontrolled values
     const doUpdateSize = (size: number | string): void => {
       const _onUpdateSize = props['onUpdate:size']
       if (props.onUpdateSize)
@@ -109,10 +106,8 @@ export default defineComponent({
       uncontrolledSizeRef.value = size
     }
     const mergedSizeRef = useMergedState(controlledSizeRef, uncontrolledSizeRef)
-    // When lazy is true, save the new size to pendingSizeRef during dragging
-    const pendingSizeRef = ref(mergedSizeRef.value)
-    // Styles for real-time display of drag and drop indicator lines
-    const indicatorStyle = ref<CSSProperties>({})
+    const pendingSizeRef = ref<number | string | null>(null)
+    const indicatorStyleRef = ref<CSSProperties>({})
 
     const firstPaneStyle = computed(() => {
       const sizeValue = mergedSizeRef.value
@@ -156,6 +151,7 @@ export default defineComponent({
     const handleMouseDown = (e: MouseEvent): void => {
       e.preventDefault()
       isDraggingRef.value = true
+      pendingSizeRef.value = null
       if (props.onDragStart)
         props.onDragStart(e)
       const mouseMoveEvent = 'mousemove'
@@ -165,12 +161,12 @@ export default defineComponent({
         if (props.onDragMove)
           props.onDragMove(e)
       }
-      const onMouseUp = (e: MouseEvent): void => {
-        // Update the size at the end of dragging in lazy mode and clear the indicator line
-        if (props.lazy) {
+      const onMouseUp = (): void => {
+        if (props.lazy && pendingSizeRef.value !== null) {
           doUpdateSize(pendingSizeRef.value)
-          indicatorStyle.value = {}
         }
+        pendingSizeRef.value = null
+        indicatorStyleRef.value = {}
         off(mouseMoveEvent, document, onMouseMove)
         off(mouseUpEvent, document, onMouseUp)
         isDraggingRef.value = false
@@ -217,6 +213,7 @@ export default defineComponent({
           : event.clientY - containerRect.top + offset
 
       const { min, max } = props
+
       const pxMin
         = typeof min === 'string' ? depx(min) : min * containerUsableSize
       const pxMax
@@ -233,30 +230,22 @@ export default defineComponent({
       else {
         newSize = nextPxSize / containerUsableSize
       }
-      // Judging from lazy whether to update immediately
       if (props.lazy) {
         pendingSizeRef.value = newSize
-        // Update the indicator line style, the indicator line follows the mouse
-        if (direction === 'horizontal') {
-          indicatorStyle.value = {
-            position: 'absolute',
-            left: `${nextPxSize}px`,
-            top: '0',
-            bottom: '0',
-            width: '1px',
-            background: cssVarsRef.value['--n-resize-trigger-color-hover']
-          }
-        }
-        else {
-          indicatorStyle.value = {
-            position: 'absolute',
-            top: `${nextPxSize}px`,
-            left: '0',
-            right: '0',
-            height: '1px',
-            background: cssVarsRef.value['--n-resize-trigger-color-hover']
-          }
-        }
+        indicatorStyleRef.value
+          = direction === 'horizontal'
+            ? {
+                left: `${nextPxSize}px`,
+                top: '0',
+                bottom: '0',
+                width: `${props.resizeTriggerSize}px`
+              }
+            : {
+                top: `${nextPxSize}px`,
+                left: '0',
+                right: '0',
+                height: `${props.resizeTriggerSize}px`
+              }
       }
       else {
         doUpdateSize(newSize)
@@ -280,8 +269,7 @@ export default defineComponent({
       resizeTriggerStyle,
       handleMouseDown,
       firstPaneStyle,
-      indicatorStyle,
-      lazy: props.lazy
+      indicatorStyle: indicatorStyleRef
     }
   },
   render() {
@@ -293,7 +281,7 @@ export default defineComponent({
           `${this.mergedClsPrefix}-split--${this.direction}`,
           this.themeClass
         ]}
-        style={[this.cssVars as CSSProperties, { position: 'relative' }]}
+        style={this.cssVars as CSSProperties}
       >
         <div
           class={[`${this.mergedClsPrefix}-split-pane-1`, this.pane1Class]}

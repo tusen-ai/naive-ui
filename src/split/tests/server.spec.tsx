@@ -62,4 +62,23 @@ describe('server side rendering', () => {
       expect(e).not.toBeTruthy()
     }
   })
+
+  it('works with lazy prop', async () => {
+    const app = createSSRApp(() => (
+      <NSplit
+        lazy
+        v-slots={{
+          1: () => 'Pane 1',
+          2: () => 'Pane 2'
+        }}
+      />
+    ))
+    setup(app)
+    try {
+      await renderToString(app)
+    }
+    catch (e) {
+      expect(e).not.toBeTruthy()
+    }
+  })
 })
