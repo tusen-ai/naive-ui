@@ -102,6 +102,11 @@ export default defineComponent({
     function create(options: NotificationOptions): NotificationReactive {
       const key = createId()
       const destroy = (): void => {
+        // The notification is already removed (closed by itself or by the
+        // user), recording its key here would never be cleaned up and make
+        // `max` count a leaving notification that doesn't exist.
+        if (!notificationListRef.value.some(item => item.key === key))
+          return
         leavingKeySet.add(key)
         // If you push n + 1 message when max is n, notificationRefs[key] maybe not be set
         if (notificationRefs[key]) {

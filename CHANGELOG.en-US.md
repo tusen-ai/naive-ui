@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-notification-provider`'s `max` allowing more notifications than it should after `destroy` is called on a notification that is already closed.
+
 ## 2.45.3
 
 `2026-08-28`
