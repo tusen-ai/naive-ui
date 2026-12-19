@@ -1,39 +1,32 @@
-import type { InternalSelectMenuRef } from '../../_internal'
+import type { TreeNode } from 'treemate'
+import type { CSSProperties, PropType, Ref, SlotsType, VNode } from 'vue'
+import type { FollowerInst, FollowerPlacement } from 'vueuc'
+import type { InternalSelectMenuRef, ScrollbarProps } from '../../_internal'
 import type { RenderLabel } from '../../_internal/select-menu/src/interface'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
-import type { FormValidationStatus } from '../../form/src/interface'
+import type { FormValidationStatus } from '../../form/src/public-types'
 import type { InputInst } from '../../input'
-import type { Size as InputSize } from '../../input/src/interface'
 import type {
   SelectBaseOption,
   SelectGroupOption,
   SelectIgnoredOption
 } from '../../select/src/interface'
-import type { MentionTheme } from '../styles'
+import type { MentionTheme, MentionThemeOverrides } from '../styles'
 import type { MentionOption } from './interface'
-import { createTreeMate, type TreeNode } from 'treemate'
+import type { MentionSize } from './public-types'
+import { createTreeMate } from 'treemate'
 import { useIsMounted, useMergedState } from 'vooks'
 import {
   computed,
-  type CSSProperties,
   defineComponent,
   h,
   nextTick,
-  type PropType,
   ref,
-  type SlotsType,
   toRef,
-  Transition,
-  type VNode
+  Transition
 } from 'vue'
-import {
-  type FollowerInst,
-  type FollowerPlacement,
-  VBinder,
-  VFollower,
-  VTarget
-} from 'vueuc'
+import { VBinder, VFollower, VTarget } from 'vueuc'
 import { NInternalSelectMenu } from '../../_internal'
 import { useConfig, useFormItem, useTheme, useThemeClass } from '../../_mixins'
 import { call, useAdjustedTo, warn } from '../../_utils'
@@ -43,7 +36,7 @@ import style from './styles/index.cssr'
 import { getRelativePosition } from './utils'
 
 export const mentionProps = {
-  ...(useTheme.props as ThemeProps<MentionTheme>),
+  ...(useTheme.props as ThemeProps<MentionTheme, MentionThemeOverrides>),
   to: useAdjustedTo.propTo,
   autosize: [Boolean, Object] as PropType<
     boolean | { maxRows?: number, minRows?: number }
@@ -106,7 +99,7 @@ export const mentionProps = {
     type: String as PropType<FollowerPlacement>,
     default: 'bottom-start'
   },
-  size: String as PropType<InputSize>,
+  size: String as PropType<MentionSize>,
   renderLabel: Function as PropType<RenderLabel>,
   status: String as PropType<FormValidationStatus>,
   'onUpdate:show': [Array, Function] as PropType<
@@ -127,6 +120,7 @@ export const mentionProps = {
   >,
   onFocus: Function as PropType<(e: FocusEvent) => void>,
   onBlur: Function as PropType<(e: FocusEvent) => void>,
+  scrollbarProps: Object as PropType<ScrollbarProps>,
   // private
   internalDebug: Boolean
 } as const
@@ -147,7 +141,8 @@ export default defineComponent({
       namespaceRef,
       mergedClsPrefixRef,
       mergedBorderedRef,
-      inlineThemeDisabled
+      inlineThemeDisabled,
+      mergedComponentPropsRef
     } = useConfig(props)
     const themeRef = useTheme(
       'Mention',
@@ -157,7 +152,20 @@ export default defineComponent({
       props,
       mergedClsPrefixRef
     )
-    const formItem = useFormItem(props)
+    const formItem = useFormItem(props, {
+      mergedSize: (NFormItem) => {
+        const { size } = props
+        if (size)
+          return size
+        const { mergedSize: formItemSize } = NFormItem || {}
+        if (formItemSize?.value)
+          return formItemSize.value as MentionSize
+        const configSize = mergedComponentPropsRef?.value?.Mention?.size
+        if (configSize)
+          return configSize
+        return 'medium'
+      }
+    })
     const inputInstRef = ref<InputInst | null>(null)
     const cursorRef = ref<HTMLElement | null>(null)
     const followerRef = ref<FollowerInst | null>(null)
@@ -404,8 +412,8 @@ export default defineComponent({
       props.onSelect?.(tmNode.rawNode as MentionOption, cachedPrefix)
       const nextSelectionEnd
         = cachedPartialPatternStart
-        + nextMiddlePart.length
-        + (alreadySeparated ? 1 : 0)
+          + nextMiddlePart.length
+          + (alreadySeparated ? 1 : 0)
       void nextTick().then(() => {
         // input value is updated
         inputEl.selectionStart = nextSelectionEnd
@@ -426,10 +434,12 @@ export default defineComponent({
       mergedStatus: formItem.mergedStatusRef,
       mergedTheme: themeRef,
       treeMate: treeMateRef,
-      selectMenuInstRef,
-      inputInstRef,
+      // reduce dts: string ref only, type unused in render
+      selectMenuInstRef: selectMenuInstRef as unknown,
+      inputInstRef: inputInstRef as unknown,
       cursorRef,
-      followerRef,
+      // reduce dts: string ref only, type unused in render
+      followerRef: followerRef as unknown,
       wrapperElRef,
       showMenu: showMenuRef,
       adjustedTo: useAdjustedTo(props),
@@ -443,7 +453,9 @@ export default defineComponent({
       handleInputMouseDown,
       focus,
       blur,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -525,6 +537,7 @@ export default defineComponent({
                               style={this.cssVars as any}
                               onToggle={this.handleSelect}
                               renderLabel={this.renderLabel}
+                              scrollbarProps={this.scrollbarProps}
                             >
                               {$slots}
                             </NInternalSelectMenu>

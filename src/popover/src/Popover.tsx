@@ -1,10 +1,19 @@
+import type {
+  ComputedRef,
+  CSSProperties,
+  PropType,
+  Ref,
+  SlotsType,
+  VNode
+} from 'vue'
+import type { BinderInst, FollowerPlacement } from 'vueuc'
 import type { ThemeProps } from '../../_mixins'
 import type {
   ExtractInternalPropTypes,
   ExtractPublicPropTypes,
   MaybeArray
 } from '../../_utils'
-import type { PopoverTheme } from '../styles'
+import type { PopoverTheme, PopoverThemeOverrides } from '../styles'
 import type {
   InternalPopoverInst,
   InternalRenderBody,
@@ -15,27 +24,16 @@ import { useCompitable, useIsMounted, useMemo, useMergedState } from 'vooks'
 import {
   cloneVNode,
   computed,
-  type ComputedRef,
-  type CSSProperties,
   defineComponent,
   h,
-  type PropType,
   provide,
-  type Ref,
   ref,
-  type SlotsType,
   Text,
   toRef,
-  type VNode,
   watchEffect,
   withDirectives
 } from 'vue'
-import {
-  type BinderInst,
-  type FollowerPlacement,
-  VBinder,
-  VTarget
-} from 'vueuc'
+import { VBinder, VTarget } from 'vueuc'
 import { useTheme } from '../../_mixins'
 import {
   call,
@@ -214,7 +212,7 @@ export const popoverBaseProps = {
 }
 
 export const popoverProps = {
-  ...(useTheme.props as ThemeProps<PopoverTheme>),
+  ...(useTheme.props as ThemeProps<PopoverTheme, PopoverThemeOverrides>),
   ...popoverBaseProps,
   internalOnAfterLeave: Function as PropType<() => void>,
   internalRenderBody: Function as PropType<InternalRenderBody>
@@ -472,7 +470,8 @@ export default defineComponent({
       }
     })
     const returned = {
-      binderInstRef,
+      // reduce dts: string ref only, type unused in render
+      binderInstRef: binderInstRef as unknown,
       positionManually: positionManuallyRef,
       mergedShowConsideringDisabledProp: mergedShowConsideringDisabledPropRef,
       // if to show popover body

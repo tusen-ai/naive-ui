@@ -1,16 +1,10 @@
+import type { CSSProperties, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
-import type { BreadcrumbTheme } from '../styles'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  provide,
-  type Ref,
-  toRef
-} from 'vue'
+import type { ExtractPublicPropTypes } from '../../_utils'
+import type { BreadcrumbTheme, BreadcrumbThemeOverrides } from '../styles'
+import { computed, defineComponent, h, provide, toRef } from 'vue'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
-import { createInjectionKey, type ExtractPublicPropTypes } from '../../_utils'
+import { createInjectionKey } from '../../_utils'
 import { breadcrumbLight } from '../styles'
 import style from './styles/index.cssr'
 
@@ -23,7 +17,7 @@ export const breadcrumbInjectionKey
   = createInjectionKey<BreadcrumbInjection>('n-breadcrumb')
 
 export const breadcrumbProps = {
-  ...(useTheme.props as ThemeProps<BreadcrumbTheme>),
+  ...(useTheme.props as ThemeProps<BreadcrumbTheme, BreadcrumbThemeOverrides>),
   separator: {
     type: String,
     default: '/'
@@ -86,7 +80,9 @@ export default defineComponent({
       : undefined
     return {
       mergedClsPrefix: mergedClsPrefixRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -99,7 +95,7 @@ export default defineComponent({
         style={this.cssVars as CSSProperties}
         aria-label="Breadcrumb"
       >
-        <ul>{this.$slots}</ul>
+        <ul>{this.$slots.default?.()}</ul>
       </nav>
     )
   }

@@ -1,7 +1,17 @@
+import type { Key } from 'treemate'
+import type {
+  CSSProperties,
+  ExtractPropTypes,
+  PropType,
+  Ref,
+  VNode,
+  VNodeChild
+} from 'vue'
+import type { FollowerPlacement, VOverflowInst } from 'vueuc'
 import type { ThemeProps } from '../../_mixins'
 import type { MaybeArray } from '../../_utils'
 import type { DropdownProps } from '../../dropdown'
-import type { MenuTheme } from '../styles'
+import type { MenuTheme, MenuThemeOverrides } from '../styles'
 import type {
   MenuGroupOption,
   MenuIgnoredOption,
@@ -15,29 +25,20 @@ import type {
   OnUpdateValueImpl
 } from './interface'
 import { createId } from 'seemly'
-import { createTreeMate, type Key } from 'treemate'
+import { createTreeMate } from 'treemate'
 import { useCompitable, useMergedState } from 'vooks'
 import {
   computed,
   defineComponent,
-  type ExtractPropTypes,
   h,
   inject,
   mergeProps,
-  type PropType,
   provide,
   ref,
   toRef,
-  type VNode,
-  type VNodeChild,
   watchEffect
 } from 'vue'
-import {
-  type FollowerPlacement,
-  VOverflow,
-  type VOverflowInst,
-  VResizeObserver
-} from 'vueuc'
+import { VOverflow, VResizeObserver } from 'vueuc'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
 import { call } from '../../_utils'
 import { layoutSiderInjectionKey } from '../../layout/src/interface'
@@ -49,7 +50,7 @@ import { useCheckDeprecated } from './useCheckDeprecated'
 import { isIgnoredNode, itemRenderer } from './utils'
 
 export const menuProps = {
-  ...(useTheme.props as ThemeProps<MenuTheme>),
+  ...(useTheme.props as ThemeProps<MenuTheme, MenuThemeOverrides>),
   options: {
     type: Array as PropType<MenuMixedOption[]>,
     default: () => []
@@ -606,9 +607,12 @@ export default defineComponent({
       tmNodes: tmNodesRef,
       mergedTheme: themeRef,
       mergedCollapsed: mergedCollapsedRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
-      overflowRef,
+      // reduce dts: string ref only, type unused in render
+      overflowRef: overflowRef as unknown,
       counterRef,
       updateCounter: () => {},
       onResize,

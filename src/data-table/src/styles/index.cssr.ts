@@ -66,6 +66,7 @@ export default c([
     --n-merged-th-color: var(--n-th-color);
     --n-merged-td-color: var(--n-td-color);
     --n-merged-border-color: var(--n-border-color);
+    --n-merged-th-color-hover: var(--n-th-color-hover);
     --n-merged-th-color-sorting: var(--n-th-color-sorting);
     --n-merged-td-color-hover: var(--n-td-color-hover);
     --n-merged-td-color-sorting: var(--n-td-color-sorting);
@@ -76,6 +77,21 @@ export default c([
       display: flex;
       flex-direction: column;
     `),
+    cM('empty', [
+      cB('data-table-base-table', `
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      `),
+      cB('data-table-base-table-body', [
+        `height: 100%;`,
+        cB('scrollbar-content', `
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+        `)
+      ])
+    ]),
     cM('flex-height', [
       c('>', [
         cB('data-table-wrapper', [

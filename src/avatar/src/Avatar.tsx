@@ -1,20 +1,25 @@
+import type {
+  CSSProperties,
+  ImgHTMLAttributes,
+  PropType,
+  Ref,
+  SlotsType,
+  VNode,
+  VNodeChild
+} from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
-import type { AvatarTheme } from '../styles'
+import type { IntersectionObserverOptions } from '../../image/src/utils'
+import type { AvatarTheme, AvatarThemeOverrides } from '../styles'
 import type { ObjectFit, Size } from './interface'
 import {
   computed,
   defineComponent,
   h,
-  type ImgHTMLAttributes,
   inject,
   onBeforeUnmount,
   onMounted,
-  type PropType,
   ref,
-  type SlotsType,
-  type VNode,
-  type VNodeChild,
   watch,
   watchEffect
 } from 'vue'
@@ -27,17 +32,14 @@ import {
   resolveWrappedSlot
 } from '../../_utils'
 import { isImageSupportNativeLazy } from '../../_utils/env/is-native-lazy-load'
-import {
-  type IntersectionObserverOptions,
-  observeIntersection
-} from '../../image/src/utils'
+import { observeIntersection } from '../../image/src/utils'
 import { tagInjectionKey } from '../../tag/src/Tag'
 import { avatarLight } from '../styles'
 import { avatarGroupInjectionKey } from './context'
 import style from './styles/index.cssr'
 
 export const avatarProps = {
-  ...(useTheme.props as ThemeProps<AvatarTheme>),
+  ...(useTheme.props as ThemeProps<AvatarTheme, AvatarThemeOverrides>),
   size: [String, Number] as PropType<Size>,
   src: String,
   circle: {
@@ -244,7 +246,9 @@ export default defineComponent({
       mergedRoundRef,
       mergedClsPrefix: mergedClsPrefixRef,
       fitTextTransform,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender,
       hasLoadError: hasLoadErrorRef,
@@ -281,10 +285,10 @@ export default defineComponent({
     let img: VNodeChild
     const placeholderNode
       = !loaded
-      && !hasLoadError
-      && (this.renderPlaceholder
-        ? this.renderPlaceholder()
-        : this.$slots.placeholder?.())
+        && !hasLoadError
+        && (this.renderPlaceholder
+          ? this.renderPlaceholder()
+          : this.$slots.placeholder?.())
 
     if (this.hasLoadError) {
       img = this.renderFallback

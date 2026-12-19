@@ -1,16 +1,10 @@
+import type { CSSProperties, PropType, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
-import {
-  computed,
-  defineComponent,
-  h,
-  onMounted,
-  type PropType,
-  ref,
-  watchEffect
-} from 'vue'
+import type { QrCodeTheme, QrCodeThemeOverrides } from '../styles'
+import { computed, defineComponent, h, onMounted, ref, watchEffect } from 'vue'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
-import { qrcodeLight, type QrCodeTheme } from '../styles'
+import { qrcodeLight } from '../styles'
 import qrcodegen from './qrcodegen'
 import style from './styles/index.cssr'
 
@@ -24,7 +18,7 @@ const ERROR_CORRECTION_LEVEL: Record<string, qrcodegen.QrCode.Ecc> = {
 }
 
 export const qrCodeProps = {
-  ...(useTheme.props as ThemeProps<QrCodeTheme>),
+  ...(useTheme.props as ThemeProps<QrCodeTheme, QrCodeThemeOverrides>),
   value: String,
   color: {
     type: String,
@@ -266,9 +260,9 @@ export default defineComponent({
         iconBackgroundColor: string
       } | null
     ): {
-        innerHtml: string
-        numCells: number
-      } {
+      innerHtml: string
+      numCells: number
+    } {
       const cells = qr.getModules()
       const numCells = cells.length
       const cellsToDraw = cells
@@ -315,7 +309,9 @@ export default defineComponent({
     return {
       canvasRef,
       mergedClsPrefix: mergedClsPrefixRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       svgInfo: svgInfoRef
     }

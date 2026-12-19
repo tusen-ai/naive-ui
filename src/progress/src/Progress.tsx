@@ -1,15 +1,11 @@
+import type { CSSProperties, PropType, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
-import type { ProgressTheme } from '../styles'
+import type { ExtractPublicPropTypes } from '../../_utils'
+import type { ProgressTheme, ProgressThemeOverrides } from '../styles'
 import type { ProgressGradient, ProgressStatus } from './public-types'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType
-} from 'vue'
+import { computed, defineComponent, h } from 'vue'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
-import { createKey, type ExtractPublicPropTypes } from '../../_utils'
+import { createKey } from '../../_utils'
 import { progressLight } from '../styles'
 import Circle from './Circle'
 import Line from './Line'
@@ -17,7 +13,7 @@ import MultipleCircle from './MultipleCircle'
 import style from './styles/index.cssr'
 
 export const progressProps = {
-  ...(useTheme.props as ThemeProps<ProgressTheme>),
+  ...(useTheme.props as ThemeProps<ProgressTheme, ProgressThemeOverrides>),
   processing: Boolean,
   type: {
     type: String as PropType<
@@ -150,7 +146,9 @@ export default defineComponent({
       mergedClsPrefix: mergedClsPrefixRef,
       mergedIndicatorPlacement: mergedIndicatorPlacementRef,
       gapDeg,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }

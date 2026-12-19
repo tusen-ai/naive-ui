@@ -1,6 +1,9 @@
-import type { Theme } from '../../_mixins'
+import type { ScrollbarTheme } from '../../_internal/scrollbar/styles'
+import type { ExtractThemeOverrides, Theme } from '../../_mixins'
 import type { ThemeCommonVars } from '../../_styles/common'
 import { changeColor } from 'seemly'
+import { scrollbarLight } from '../../_internal/scrollbar/styles'
+import { createTheme } from '../../_mixins'
 import { commonLight } from '../../_styles/common'
 import commonVariables from './_common'
 
@@ -66,6 +69,7 @@ function self(vars: ThemeCommonVars) {
     placeholderColor,
     placeholderColorDisabled,
     color: inputColor,
+    colorHover: inputColor,
     colorDisabled: inputColorDisabled,
     colorFocus: inputColor,
     groupLabelBorder: `1px solid ${borderColor}`,
@@ -106,13 +110,24 @@ function self(vars: ThemeCommonVars) {
   }
 }
 
-export type InputThemeVars = ReturnType<typeof self>
-
-const inputLight: Theme<'Input', InputThemeVars> = {
+const inputLight: InputTheme = createTheme({
   name: 'Input',
   common: commonLight,
+  peers: {
+    Scrollbar: scrollbarLight
+  },
   self
-}
+})
+
+export interface InputThemeVars extends ReturnType<typeof self> {}
+export interface InputTheme extends Theme<
+  'Input',
+  InputThemeVars,
+  {
+    Scrollbar: ScrollbarTheme
+  }
+> {}
+
+export interface InputThemeOverrides extends ExtractThemeOverrides<InputTheme> {}
 
 export default inputLight
-export type InputTheme = typeof inputLight

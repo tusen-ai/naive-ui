@@ -1,11 +1,10 @@
+import type { CSSProperties, PropType, Ref } from 'vue'
 import {
   computed,
-  type CSSProperties,
   defineComponent,
   h,
   inject,
   nextTick,
-  type PropType,
   ref,
   Transition,
   vShow,
@@ -161,7 +160,9 @@ export default defineComponent({
       handleAfterEnter,
       handleAfterLeave,
       mergedLoadingBarStyle,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }

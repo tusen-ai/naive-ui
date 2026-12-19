@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
-import type { AnchorTheme } from '../styles'
+import type { AnchorTheme, AnchorThemeOverrides } from '../styles'
 import type { BaseAnchorInst } from './BaseAnchor'
-import { computed, type CSSProperties, defineComponent, h, ref } from 'vue'
+import { computed, defineComponent, h, ref } from 'vue'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
 import { keep } from '../../_utils'
 import { NAffix } from '../../affix'
@@ -16,7 +17,7 @@ export interface AnchorInst {
 }
 
 export const anchorProps = {
-  ...(useTheme.props as ThemeProps<AnchorTheme>),
+  ...(useTheme.props as ThemeProps<AnchorTheme, AnchorThemeOverrides>),
   affix: Boolean,
   ...affixProps,
   ...baseAnchorProps

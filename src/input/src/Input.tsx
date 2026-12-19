@@ -1,45 +1,44 @@
+import type {
+  CSSProperties,
+  InputHTMLAttributes,
+  PropType,
+  Ref,
+  SlotsType,
+  TextareaHTMLAttributes,
+  VNode,
+  VNodeChild,
+  WatchStopHandle
+} from 'vue'
+import type { ScrollbarInst } from '../../_internal'
 import type { ThemeProps } from '../../_mixins'
-import type { FormValidationStatus } from '../../form/src/interface'
-import type { InputTheme } from '../styles'
+import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
+import type { FormValidationStatus } from '../../form/src/public-types'
+import type { InputTheme, InputThemeOverrides } from '../styles'
 import type {
   InputWrappedRef,
   OnUpdateValue,
-  OnUpdateValueImpl,
-  Size
+  OnUpdateValueImpl
 } from './interface'
+import type { InputSize } from './public-types'
 import { off, on } from 'evtd'
 import { getPadding } from 'seemly'
 import { useMemo, useMergedState } from 'vooks'
 import {
   computed,
-  type CSSProperties,
   defineComponent,
   Fragment,
   getCurrentInstance,
   h,
-  type InputHTMLAttributes,
   nextTick,
   onMounted,
-  type PropType,
   provide,
   ref,
-  type SlotsType,
-  type TextareaHTMLAttributes,
   toRef,
-  type VNode,
-  type VNodeChild,
   watch,
-  watchEffect,
-  type WatchStopHandle
+  watchEffect
 } from 'vue'
 import { VResizeObserver } from 'vueuc'
-import {
-  NBaseClear,
-  NBaseIcon,
-  NBaseSuffix,
-  NScrollbar,
-  type ScrollbarInst
-} from '../../_internal'
+import { NBaseClear, NBaseIcon, NBaseSuffix, NScrollbar } from '../../_internal'
 import { EyeIcon, EyeOffIcon } from '../../_internal/icons'
 import {
   useConfig,
@@ -50,15 +49,7 @@ import {
   useThemeClass
 } from '../../_mixins'
 import { useRtl } from '../../_mixins/use-rtl'
-import {
-  call,
-  createKey,
-  type ExtractPublicPropTypes,
-  type MaybeArray,
-  resolveSlot,
-  resolveWrappedSlot,
-  warnOnce
-} from '../../_utils'
+import { call, createKey, resolveSlot, resolveWrappedSlot } from '../../_utils'
 import { isSafari } from '../../_utils/env/browser'
 import { inputLight } from '../styles'
 import { inputInjectionKey } from './interface'
@@ -67,7 +58,7 @@ import { isEmptyInputValue, useCursor } from './utils'
 import WordCount from './WordCount'
 
 export const inputProps = {
-  ...(useTheme.props as ThemeProps<InputTheme>),
+  ...(useTheme.props as ThemeProps<InputTheme, InputThemeOverrides>),
   bordered: {
     type: Boolean as PropType<boolean | undefined>,
     default: undefined
@@ -86,7 +77,7 @@ export const inputProps = {
     type: Boolean as PropType<boolean | undefined>,
     default: undefined
   },
-  size: String as PropType<Size>,
+  size: String as PropType<InputSize>,
   rows: {
     type: [Number, String] as PropType<number | string>,
     default: 3
@@ -186,21 +177,12 @@ export default defineComponent({
   props: inputProps,
   slots: Object as SlotsType<InputSlots>,
   setup(props) {
-    if (__DEV__) {
-      watchEffect(() => {
-        if (props.showPasswordToggle) {
-          warnOnce(
-            'input',
-            '`show-password-toggle` is deprecated, please use `showPasswordOn="click"` instead'
-          )
-        }
-      })
-    }
     const {
       mergedClsPrefixRef,
       mergedBorderedRef,
       inlineThemeDisabled,
-      mergedRtlRef
+      mergedRtlRef,
+      mergedComponentPropsRef
     } = useConfig(props)
     const themeRef = useTheme(
       'Input',
@@ -235,7 +217,20 @@ export default defineComponent({
       uncontrolledValueRef
     )
     // form-item
-    const formItem = useFormItem(props)
+    const formItem = useFormItem(props, {
+      mergedSize: (NFormItem) => {
+        const { size } = props
+        if (size)
+          return size
+        const { mergedSize: formItemSize } = NFormItem || {}
+        if (formItemSize?.value)
+          return formItemSize.value as InputSize
+        const configSize = mergedComponentPropsRef?.value?.Input?.size
+        if (configSize)
+          return configSize
+        return 'medium'
+      }
+    })
     const { mergedSizeRef, mergedDisabledRef, mergedStatusRef } = formItem
     // states
     const focusedRef = ref(false)
@@ -583,14 +578,12 @@ export default defineComponent({
       if (e.relatedTarget === wrapperElRef.value) {
         doDeactivate()
       }
-      if (
-        !(
-          e.relatedTarget !== null
-          && (e.relatedTarget === inputElRef.value
-            || e.relatedTarget === inputEl2Ref.value
-            || e.relatedTarget === textareaElRef.value)
-        )
-      ) {
+      if (!(
+        e.relatedTarget !== null
+        && (e.relatedTarget === inputElRef.value
+          || e.relatedTarget === inputEl2Ref.value
+          || e.relatedTarget === textareaElRef.value)
+      )) {
         activatedRef.value = false
       }
       dealWithEvent(e, 'blur')
@@ -919,6 +912,7 @@ export default defineComponent({
         common: { cubicBezierEaseInOut },
         self: {
           color,
+          colorHover,
           borderRadius,
           textColor,
           caretColor,
@@ -973,6 +967,7 @@ export default defineComponent({
         '--n-count-text-color': countTextColor,
         '--n-count-text-color-disabled': countTextColorDisabled,
         '--n-color': color,
+        '--n-color-hover': colorHover,
         '--n-font-size': fontSize,
         '--n-font-weight': fontWeight,
         '--n-border-radius': borderRadius,
@@ -1045,7 +1040,8 @@ export default defineComponent({
       inputEl2Ref,
       textareaElRef,
       textareaMirrorElRef,
-      textareaScrollbarInstRef,
+      // reduce dts: string ref only, type unused in render
+      textareaScrollbarInstRef: textareaScrollbarInstRef as unknown,
       // value
       rtlEnabled: rtlEnabledRef,
       uncontrolledValue: uncontrolledValueRef,
@@ -1091,7 +1087,9 @@ export default defineComponent({
         return textareaElRef.value
       },
       mergedTheme: themeRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -1121,6 +1119,7 @@ export default defineComponent({
         ref="wrapperElRef"
         class={[
           `${mergedClsPrefix}-input`,
+          `${mergedClsPrefix}-input--${this.mergedSize}-size`,
           themeClass,
           mergedStatus && `${mergedClsPrefix}-input--${mergedStatus}-status`,
           {
@@ -1168,6 +1167,8 @@ export default defineComponent({
               ref="textareaScrollbarInstRef"
               class={`${mergedClsPrefix}-input__textarea`}
               container={this.getTextareaScrollContainer}
+              theme={this.theme?.peers?.Scrollbar}
+              themeOverrides={this.themeOverrides?.peers?.Scrollbar}
               triggerDisplayManually
               useUnifiedContainer
               internalHoistYRail
@@ -1269,7 +1270,9 @@ export default defineComponent({
                   this.inputProps?.style
                 ]}
                 tabindex={
-                  this.passivelyActivated && !this.activated ? -1 : undefined
+                  this.passivelyActivated && !this.activated
+                    ? -1
+                    : this.inputProps?.tabindex
                 }
                 placeholder={this.mergedPlaceholder[0]}
                 disabled={this.mergedDisabled}
@@ -1311,83 +1314,83 @@ export default defineComponent({
             </div>
           )}
           {!this.pair
-          && resolveWrappedSlot($slots.suffix, (children) => {
-            return children
-              || this.clearable
-              || this.showCount
-              || this.mergedShowPasswordOn
-              || this.loading !== undefined ? (
-                  <div class={`${mergedClsPrefix}-input__suffix`}>
-                    {[
-                      resolveWrappedSlot(
-                        $slots['clear-icon-placeholder'],
-                        (children) => {
-                          return (
-                            (this.clearable || children) && (
-                              <NBaseClear
-                                clsPrefix={mergedClsPrefix}
-                                show={this.showClearButton}
-                                onClear={this.handleClear}
-                              >
-                                {{
-                                  placeholder: () => children,
-                                  icon: () => this.$slots['clear-icon']?.()
-                                }}
-                              </NBaseClear>
+            && resolveWrappedSlot($slots.suffix, (children) => {
+              return children
+                || this.clearable
+                || this.showCount
+                || this.mergedShowPasswordOn
+                || this.loading !== undefined ? (
+                    <div class={`${mergedClsPrefix}-input__suffix`}>
+                      {[
+                        resolveWrappedSlot(
+                          $slots['clear-icon-placeholder'],
+                          (children) => {
+                            return (
+                              (this.clearable || children) && (
+                                <NBaseClear
+                                  clsPrefix={mergedClsPrefix}
+                                  show={this.showClearButton}
+                                  onClear={this.handleClear}
+                                >
+                                  {{
+                                    placeholder: () => children,
+                                    icon: () => this.$slots['clear-icon']?.()
+                                  }}
+                                </NBaseClear>
+                              )
                             )
-                          )
-                        }
-                      ),
-                      !this.internalLoadingBeforeSuffix ? children : null,
-                      this.loading !== undefined ? (
-                        <NBaseSuffix
-                          clsPrefix={mergedClsPrefix}
-                          loading={this.loading}
-                          showArrow={false}
-                          showClear={false}
-                          style={this.cssVars as CSSProperties}
-                        />
-                      ) : null,
-                      this.internalLoadingBeforeSuffix ? children : null,
-                      this.showCount && this.type !== 'textarea' ? (
-                        <WordCount>
-                          {{
-                            default: (props: unknown) => {
-                              const { renderCount } = this
-                              if (renderCount) {
-                                return renderCount(props as { value: string })
+                          }
+                        ),
+                        !this.internalLoadingBeforeSuffix ? children : null,
+                        this.loading !== undefined ? (
+                          <NBaseSuffix
+                            clsPrefix={mergedClsPrefix}
+                            loading={this.loading}
+                            showArrow={false}
+                            showClear={false}
+                            style={this.cssVars as CSSProperties}
+                          />
+                        ) : null,
+                        this.internalLoadingBeforeSuffix ? children : null,
+                        this.showCount && this.type !== 'textarea' ? (
+                          <WordCount>
+                            {{
+                              default: (props: unknown) => {
+                                const { renderCount } = this
+                                if (renderCount) {
+                                  return renderCount(props as { value: string })
+                                }
+                                return $slots.count?.(props)
                               }
-                              return $slots.count?.(props)
-                            }
-                          }}
-                        </WordCount>
-                      ) : null,
-                      this.mergedShowPasswordOn && this.type === 'password' ? (
-                        <div
-                          class={`${mergedClsPrefix}-input__eye`}
-                          onMousedown={this.handlePasswordToggleMousedown}
-                          onClick={this.handlePasswordToggleClick}
-                        >
-                          {this.passwordVisible
-                            ? resolveSlot($slots['password-visible-icon'], () => [
-                                <NBaseIcon clsPrefix={mergedClsPrefix}>
-                                  {{ default: () => <EyeIcon /> }}
-                                </NBaseIcon>
-                              ])
-                            : resolveSlot(
-                                $slots['password-invisible-icon'],
-                                () => [
+                            }}
+                          </WordCount>
+                        ) : null,
+                        this.mergedShowPasswordOn && this.type === 'password' ? (
+                          <div
+                            class={`${mergedClsPrefix}-input__eye`}
+                            onMousedown={this.handlePasswordToggleMousedown}
+                            onClick={this.handlePasswordToggleClick}
+                          >
+                            {this.passwordVisible
+                              ? resolveSlot($slots['password-visible-icon'], () => [
                                   <NBaseIcon clsPrefix={mergedClsPrefix}>
-                                    {{ default: () => <EyeOffIcon /> }}
+                                    {{ default: () => <EyeIcon /> }}
                                   </NBaseIcon>
-                                ]
-                              )}
-                        </div>
-                      ) : null
-                    ]}
-                  </div>
-                ) : null
-          })}
+                                ])
+                              : resolveSlot(
+                                  $slots['password-invisible-icon'],
+                                  () => [
+                                    <NBaseIcon clsPrefix={mergedClsPrefix}>
+                                      {{ default: () => <EyeOffIcon /> }}
+                                    </NBaseIcon>
+                                  ]
+                                )}
+                          </div>
+                        ) : null
+                      ]}
+                    </div>
+                  ) : null
+            })}
         </div>
         {/* pair input */}
         {this.pair ? (

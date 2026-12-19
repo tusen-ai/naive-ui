@@ -1,48 +1,35 @@
+import type { CSSProperties, ExtractPropTypes, PropType, Ref } from 'vue'
 import type { ExtractPublicPropTypes, Mutable } from '../../_utils'
+import type { exposedDialogEnvProps } from './DialogEnvironment'
 import { createId } from 'seemly'
 import { useClicked, useClickPosition } from 'vooks'
-import {
-  type CSSProperties,
-  defineComponent,
-  type ExtractPropTypes,
-  Fragment,
-  h,
-  type PropType,
-  provide,
-  reactive,
-  type Ref,
-  ref
-} from 'vue'
+import { defineComponent, Fragment, h, provide, reactive, ref } from 'vue'
 import { omit } from '../../_utils'
 import {
   dialogApiInjectionKey,
   dialogProviderInjectionKey,
   dialogReactiveListInjectionKey
 } from './context'
-import {
-  type exposedDialogEnvProps,
-  NDialogEnvironment
-} from './DialogEnvironment'
+import { NDialogEnvironment } from './DialogEnvironment'
 
-export type DialogOptions = Mutable<
-  Omit<
-    Partial<ExtractPropTypes<typeof exposedDialogEnvProps>>,
-    'internalStyle'
-  > & {
+type ExposedDialogEnvPropTypes = ExtractPropTypes<typeof exposedDialogEnvProps>
+
+export interface DialogOptions extends Mutable<
+  Omit<Partial<ExposedDialogEnvPropTypes>, 'internalStyle'> & {
     class?: any
     style?: string | CSSProperties
   }
->
+> {}
 
-export type DialogReactive = {
+export interface DialogReactive extends DialogOptions {
   readonly key: string
   readonly destroy: () => void
-} & DialogOptions
+}
 
 // FIXME
 // If style is used as CSSProperties, typescript 4.4.2 will throw tons of errors
 // Fxxx
-type TypeSafeDialogReactive = DialogReactive & {
+interface TypeSafeDialogReactive extends DialogReactive {
   class?: any
   style?: any
 }
@@ -78,10 +65,16 @@ export type DialogProviderProps = ExtractPublicPropTypes<
   typeof dialogProviderProps
 >
 
+interface DialogProviderSetup extends DialogApiInjection {
+  dialogList: Ref<TypeSafeDialogReactive[]>
+  dialogInstRefs: Record<string, DialogInst | undefined>
+  handleAfterLeave: (key: string) => void
+}
+
 export const NDialogProvider = defineComponent({
   name: 'DialogProvider',
   props: dialogProviderProps,
-  setup() {
+  setup(): DialogProviderSetup {
     const dialogListRef = ref<TypeSafeDialogReactive[]>([])
     const dialogInstRefs: Record<string, DialogInst | undefined> = {}
     function create(options: DialogOptions = {}): DialogReactive {
@@ -92,7 +85,7 @@ export const NDialogProvider = defineComponent({
         destroy: () => {
           dialogInstRefs[`n-dialog-${key}`]?.hide()
         }
-      })
+      }) as DialogReactive
       dialogListRef.value.push(dialogReactive)
       return dialogReactive
     }
@@ -118,7 +111,7 @@ export const NDialogProvider = defineComponent({
       })
     }
 
-    const api = {
+    const api: DialogApiInjection = {
       create,
       destroyAll,
       info: typedApi[0],

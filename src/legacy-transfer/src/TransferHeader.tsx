@@ -1,14 +1,12 @@
-import { computed, defineComponent, h, inject, type PropType } from 'vue'
+import type { PropType } from 'vue'
+import { computed, defineComponent, h, inject } from 'vue'
 import { NCheckbox } from '../../checkbox'
 import { transferInjectionKey } from './interface'
 
 export default defineComponent({
   name: 'TransferHeader',
   props: {
-    source: {
-      type: Boolean,
-      default: false
-    },
+    source: Boolean,
     onChange: {
       type: Function as PropType<(value: boolean) => void>,
       required: true

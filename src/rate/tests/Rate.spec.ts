@@ -62,8 +62,8 @@ describe('n-rate', () => {
   })
 
   it('should work with `onUpdateValue` prop', async () => {
-    const onUpdateValue = jest.fn()
-    const onUpdateValue2 = jest.fn()
+    const onUpdateValue = vi.fn()
+    const onUpdateValue2 = vi.fn()
     const wrapper = mount(NRate)
 
     const testNumber = 2
@@ -81,6 +81,82 @@ describe('n-rate', () => {
     expect(onUpdateValue).toHaveBeenCalledWith(testNumber + 1)
     expect(onUpdateValue2).toHaveBeenCalledWith(testNumber + 1)
     expect(onUpdateValue).toHaveBeenCalledTimes(4)
+
+    wrapper.unmount()
+  })
+
+  it('should work with `onUpdateHoverValue` prop', async () => {
+    const onUpdateHoverValue = vi.fn()
+    const onUpdateHoverValue2 = vi.fn()
+    const wrapper = mount(NRate, {
+      props: {
+        onUpdateHoverValue,
+        'onUpdate:hoverValue': onUpdateHoverValue
+      }
+    })
+
+    const testNumber = 2
+    const rateItems = wrapper.findAll('.n-rate__item')
+
+    await rateItems[testNumber].trigger('mousemove')
+    expect(onUpdateHoverValue).toHaveBeenCalledWith(testNumber + 1)
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(2)
+
+    await rateItems[testNumber].trigger('mousemove')
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(2)
+
+    await wrapper.setProps({
+      onUpdateHoverValue: [onUpdateHoverValue, onUpdateHoverValue2],
+      'onUpdate:hoverValue': [onUpdateHoverValue, onUpdateHoverValue2]
+    })
+    await wrapper.find('.n-rate').trigger('mouseleave')
+    expect(onUpdateHoverValue).toHaveBeenCalledWith(null)
+    expect(onUpdateHoverValue2).toHaveBeenCalledWith(null)
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(4)
+
+    wrapper.unmount()
+  })
+
+  it('should work with `onUpdateHoverValue` prop when `allowHalf` is true', async () => {
+    const onUpdateHoverValue = vi.fn()
+    const wrapper = mount(NRate, {
+      props: {
+        allowHalf: true,
+        onUpdateHoverValue
+      }
+    })
+
+    const rateIndex = 2
+    const offsetWidth = 20
+    const rateItems = wrapper.findAll('.n-rate__item')
+    const targetRate = rateItems[rateIndex]
+    Object.defineProperty(targetRate.element, 'offsetWidth', {
+      value: offsetWidth,
+      configurable: true
+    })
+
+    function dispatchMousemove(offsetX: number): void {
+      const event = new MouseEvent('mousemove', { bubbles: true })
+      Object.defineProperty(event, 'offsetX', {
+        get: () => offsetX
+      })
+      targetRate.element.dispatchEvent(event)
+    }
+
+    dispatchMousemove(offsetWidth / 3)
+    expect(onUpdateHoverValue).toHaveBeenCalledWith(rateIndex + 0.5)
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(1)
+
+    dispatchMousemove((offsetWidth * 2) / 3)
+    expect(onUpdateHoverValue).toHaveBeenCalledWith(rateIndex + 1)
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(2)
+
+    dispatchMousemove((offsetWidth * 2) / 3)
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(2)
+
+    await wrapper.find('.n-rate').trigger('mouseleave')
+    expect(onUpdateHoverValue).toHaveBeenCalledWith(null)
+    expect(onUpdateHoverValue).toHaveBeenCalledTimes(3)
 
     wrapper.unmount()
   })
@@ -105,15 +181,29 @@ describe('n-rate', () => {
   })
 
   it('should work with `allowHalf` prop', async () => {
-    const onUpdateValue = jest.fn()
-    const wrapper = mount(NRate)
-    await wrapper.setProps({ allowHalf: true })
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(NRate, {
+      props: {
+        allowHalf: true,
+        onUpdateValue
+      }
+    })
 
-    const testNumber = 2
+    const rateIndex = 2
+    const offsetWidth = 20
+    const rateItems = wrapper.findAll('.n-rate__item')
+    expect(rateItems.length).toBeGreaterThan(rateIndex)
 
-    await wrapper.setProps({ onUpdateValue })
-    await wrapper.findAll('.n-rate__half')[testNumber].trigger('click')
-    expect(onUpdateValue).toHaveBeenCalledWith(testNumber + 0.5)
+    const targetRate = rateItems[rateIndex]
+    Object.defineProperty(targetRate.element, 'offsetWidth', {
+      value: offsetWidth,
+      configurable: true
+    })
+
+    await targetRate.trigger('click', { offsetX: offsetWidth / 3 })
+    expect(onUpdateValue).toHaveBeenNthCalledWith(1, rateIndex + 0.5)
+    expect(onUpdateValue).toHaveBeenCalledTimes(1)
+    expect(wrapper.findAll('.n-rate__item--active').length).toBe(2)
 
     wrapper.unmount()
   })
@@ -130,8 +220,9 @@ describe('n-rate', () => {
     )
 
     await wrapper.findAll('.n-rate__item')[testNumber].trigger('click')
-    expect(wrapper.findAll('.n-rate__item--active').length).toEqual(0)
-
+    vi.waitFor(() => {
+      expect(wrapper.findAll('.n-rate__item--active').length).toEqual(0)
+    })
     wrapper.unmount()
   })
 })

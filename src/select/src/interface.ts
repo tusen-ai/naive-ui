@@ -1,14 +1,19 @@
 import type { TreeMate } from 'treemate'
 import type { CSSProperties, VNode, VNodeChild } from 'vue'
 
-export type SelectMixedOption =
-  | SelectBaseOption
-  | SelectGroupOption
-  | SelectIgnoredOption
+export type SelectMixedOption
+  = SelectBaseOption | SelectGroupOption | SelectIgnoredOption
+
+export type SelectOptionLabel<V = string | number>
+  = | string
+    | ((
+      option: SelectBaseOption<V, SelectOptionLabel<V>>,
+      selected: boolean
+    ) => VNodeChild)
 
 export interface SelectBaseOption<
   V = string | number,
-  L = string | ((option: SelectBaseOption<V>, selected: boolean) => VNodeChild)
+  L = SelectOptionLabel<V>
 > {
   value?: V
   label?: L
@@ -40,16 +45,16 @@ export interface SelectIgnoredOption {
 export type ValueAtom = string | number
 export type Value = ValueAtom | string[] | number[] | ValueAtom[]
 export type OnUpdateValue = (
-  value: string &
-    number &
-    ValueAtom &
-    string[] &
-    number[] &
-    ValueAtom[] &
-    (ValueAtom | null) &
-    (string[] | null) &
-    (number[] | null) &
-    (ValueAtom[] | null),
+  value: string
+    & number
+    & ValueAtom
+    & string[]
+    & number[]
+    & ValueAtom[]
+    & (ValueAtom | null)
+    & (string[] | null)
+    & (number[] | null)
+    & (ValueAtom[] | null),
   option: SelectBaseOption & null & SelectBaseOption[]
 ) => void
 export type OnUpdateValueImpl = (
@@ -70,12 +75,10 @@ export type SelectTreeMate = TreeMate<
   SelectIgnoredOption
 >
 
-export type Size = 'tiny' | 'small' | 'medium' | 'large'
-
 // Public interfaces
 export type SelectOption = SelectBaseOption<string | number>
-export type SelectGroupOption =
-  | (SelectGroupOptionBase & {
+export type SelectGroupOption
+  = | (SelectGroupOptionBase & {
     /** @deprecated should use key and label instead */
     name?: string
   })

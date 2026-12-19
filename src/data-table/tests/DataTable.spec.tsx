@@ -1,13 +1,31 @@
-import { mount } from '@vue/test-utils'
+import type { HTMLAttributes } from 'vue'
 /* eslint-disable unused-imports/no-unused-vars */
-import { h, type HTMLAttributes, nextTick, ref } from 'vue'
+import type { DataTableColumns, DataTableInst } from '../index'
+import { mount } from '@vue/test-utils'
+import { h, nextTick, ref } from 'vue'
 import { NButton } from '../../button'
 import { NButtonGroup } from '../../button-group'
-import { type DataTableColumns, type DataTableInst, NDataTable } from '../index'
+import { NDataTable } from '../index'
 
 describe('n-data-table', () => {
   it('should work with import on demand', () => {
     mount(NDataTable)
+  })
+  it('should not warn missing n-config-provider injection', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const wrapper = mount(NDataTable, {
+      props: {
+        columns: [{ title: 'Name', key: 'name' }],
+        data: [{ name: 'foo' }]
+      }
+    })
+    expect(
+      warnSpy.mock.calls.some(args =>
+        String(args[0]).includes('injection "n-config-provider" not found')
+      )
+    ).toBe(false)
+    wrapper.unmount()
+    warnSpy.mockRestore()
   })
   it('show custom empty', () => {
     const columns = [
@@ -72,15 +90,15 @@ describe('n-data-table', () => {
           name: index
         }
       })
-    const onPageChange = jest.fn((page: number): void => {
-      setTimeout(() => {
+    const onPageChange = vi.fn(async (page: number): Promise<void> => {
+      await vi.waitFor(() => {
         pagination.page = page
         pagination.itemCount = data.length
         data = data.slice(
           (page - 1) * pagination.pageSize,
           page * pagination.pageSize
         )
-      }, 1000)
+      })
     })
     const columns = [
       {
@@ -257,6 +275,107 @@ describe('n-data-table', () => {
     wrapper.unmount()
   })
 
+  describe('getFilteredAndSortedData and getCurrentPageData', () => {
+    interface Row {
+      name: string
+      age: number
+      address: string
+    }
+    const columns: DataTableColumns<Row> = [
+      {
+        title: 'Name',
+        key: 'name'
+      },
+      {
+        title: 'Age',
+        key: 'age',
+        sorter: (a, b) => a.age - b.age
+      },
+      {
+        title: 'Address',
+        key: 'address',
+        filter(value: any, row) {
+          return row.address.includes(value as string)
+        }
+      }
+    ]
+    const data: Row[] = [
+      {
+        name: 'John Brown',
+        age: 32,
+        address: 'New York No. 1 Lake Park'
+      },
+      {
+        name: 'Jim Green',
+        age: 42,
+        address: 'London No. 1 Lake Park'
+      },
+      {
+        name: 'Joe Black',
+        age: 32,
+        address: 'London No. 2 Lake Park'
+      },
+      {
+        name: 'Jim Red',
+        age: 32,
+        address: 'Sidney No. 1 Lake Park'
+      }
+    ]
+    const tableRef = ref<DataTableInst | null>(null)
+    let wrapper: ReturnType<typeof mount>
+
+    beforeEach(() => {
+      wrapper = mount(
+        () => (
+          <NDataTable
+            ref={tableRef}
+            columns={columns}
+            data={data}
+            pagination={{ pageSize: 1 }}
+          />
+        ),
+        {
+          attachTo: document.body
+        }
+      )
+    })
+
+    afterEach(() => {
+      wrapper.unmount()
+    })
+
+    it('should return filtered full data and current page data separately', async () => {
+      expect(tableRef.value).not.toEqual(null)
+      tableRef.value!.filter({
+        address: 'London'
+      })
+      await nextTick()
+      expect(
+        tableRef.value!.getFilteredAndSortedData().map(row => row.name)
+      ).toEqual(['Jim Green', 'Joe Black'])
+      expect(
+        tableRef.value!.getCurrentPageData().map(row => row.name)
+      ).toEqual(['Jim Green'])
+      expect(tableRef.value!.getFilteredAndSortedData().length).toEqual(2)
+      expect(tableRef.value!.getCurrentPageData().length).toEqual(1)
+    })
+
+    it('should reflect sort order in filtered data and current page data', async () => {
+      expect(tableRef.value).not.toEqual(null)
+      tableRef.value!.filter({
+        address: 'London'
+      })
+      tableRef.value!.sort('age', 'descend')
+      await nextTick()
+      expect(
+        tableRef.value!.getFilteredAndSortedData().map(row => row.name)
+      ).toEqual(['Jim Green', 'Joe Black'])
+      expect(
+        tableRef.value!.getCurrentPageData().map(row => row.name)
+      ).toEqual(['Jim Green'])
+    })
+  })
+
   describe('should work with multiple sorter', () => {
     interface UserData {
       name: string
@@ -388,8 +507,8 @@ describe('n-data-table', () => {
     ): Promise<boolean> => {
       const matchResult
         = (await checkIsMatched('.chinese-col', targets[0]))
-        && (await checkIsMatched('.math-col', targets[1]))
-        && (await checkIsMatched('.english-col', targets[2]))
+          && (await checkIsMatched('.math-col', targets[1]))
+          && (await checkIsMatched('.english-col', targets[2]))
 
       return matchResult
     }
@@ -517,11 +636,11 @@ describe('n-data-table', () => {
       await nextTick()
       const result
         = (await checkIsMatched('.age-col', [42, 32, 32, 32]))
-        && (await checkScoreIsMatched([
-          [98, 98, 98, 88],
-          [66, 60, 66, 99],
-          [89, 70, 89, 89]
-        ]))
+          && (await checkScoreIsMatched([
+            [98, 98, 98, 88],
+            [66, 60, 66, 99],
+            [89, 70, 89, 89]
+          ]))
       expect(result).toEqual(true)
     })
   })
@@ -840,7 +959,7 @@ describe('n-data-table', () => {
   })
 
   it('should work with `on-update:checked-row-keys` prop', async () => {
-    const handleCheck = jest.fn()
+    const handleCheck = vi.fn()
     const columns: DataTableColumns = [
       {
         type: 'selection'
@@ -1060,6 +1179,178 @@ describe('props.columns', () => {
       'text-overflow: ellipsis'
     )
     wrapper.unmount()
+  })
+
+  describe('empty state', () => {
+    const columns: DataTableColumns = [
+      {
+        title: 'Name',
+        key: 'name',
+        width: 100
+      }
+    ]
+    const ellipsisColumns: DataTableColumns = [
+      {
+        title: 'Name',
+        key: 'name',
+        width: 100,
+        ellipsis: {
+          tooltip: true
+        }
+      }
+    ]
+
+    function expectHeaderAndEmpty(
+      wrapper: ReturnType<typeof mount>,
+      options: {
+        discreteHeader?: boolean
+        stickyEmpty?: boolean
+      } = {}
+    ): void {
+      const { discreteHeader = false, stickyEmpty = false } = options
+      expect(wrapper.find('thead').exists()).toBe(true)
+      expect(wrapper.find('thead [data-col-key="name"]').exists()).toBe(true)
+      expect(wrapper.find('.n-data-table-empty').exists()).toBe(true)
+      expect(wrapper.find('.n-data-table-base-table-header').exists()).toBe(
+        discreteHeader
+      )
+      const emptyStyle
+        = wrapper.find('.n-data-table-empty').attributes('style') || ''
+      if (stickyEmpty) {
+        expect(emptyStyle).toContain('position: sticky')
+      }
+      else {
+        expect(emptyStyle).not.toContain('position: sticky')
+      }
+    }
+
+    it('should show header and empty with default props', () => {
+      const wrapper = mount(() => <NDataTable columns={columns} data={[]} />)
+      // auto layout empty tables are treated as x-scrollable
+      expectHeaderAndEmpty(wrapper, { stickyEmpty: true })
+      wrapper.unmount()
+    })
+
+    it('should show header with empty data when `ellipsis` is set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={ellipsisColumns} data={[]} />
+      ))
+      expectHeaderAndEmpty(wrapper)
+      wrapper.unmount()
+    })
+
+    it('should show header with empty data when `table-layout` is `fixed`', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={columns} data={[]} table-layout="fixed" />
+      ))
+      expectHeaderAndEmpty(wrapper)
+      wrapper.unmount()
+    })
+
+    it('should show header with empty data when `scroll-x` is set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={columns} data={[]} scroll-x={1800} />
+      ))
+      expectHeaderAndEmpty(wrapper, { stickyEmpty: true })
+      wrapper.unmount()
+    })
+
+    it('should show discrete header with empty data when `max-height` is set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={columns} data={[]} max-height={300} />
+      ))
+      expectHeaderAndEmpty(wrapper, { discreteHeader: true })
+      wrapper.unmount()
+    })
+
+    it('should show discrete header with empty data when `flex-height` is set', () => {
+      const wrapper = mount(() => (
+        <div style="height: 300px">
+          <NDataTable columns={columns} data={[]} flex-height />
+        </div>
+      ))
+      expectHeaderAndEmpty(wrapper, { discreteHeader: true })
+      wrapper.unmount()
+    })
+
+    it('should show header with empty data when `min-height` is set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={columns} data={[]} min-height={300} />
+      ))
+      expectHeaderAndEmpty(wrapper, { stickyEmpty: true })
+      expect(wrapper.find('.n-data-table-empty').attributes('style')).toContain(
+        'min-height'
+      )
+      wrapper.unmount()
+    })
+
+    it('should show discrete header with empty data when `ellipsis` and `max-height` are set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={ellipsisColumns} data={[]} max-height={300} />
+      ))
+      expectHeaderAndEmpty(wrapper, { discreteHeader: true })
+      wrapper.unmount()
+    })
+
+    it('should show header with empty data when `ellipsis` and `scroll-x` are set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={ellipsisColumns} data={[]} scroll-x={1800} />
+      ))
+      expectHeaderAndEmpty(wrapper, { stickyEmpty: true })
+      wrapper.unmount()
+    })
+
+    it('should show discrete header with empty data when `scroll-x` and `max-height` are set', () => {
+      const wrapper = mount(() => (
+        <NDataTable
+          columns={columns}
+          data={[]}
+          scroll-x={1800}
+          max-height={300}
+        />
+      ))
+      expectHeaderAndEmpty(wrapper, {
+        discreteHeader: true,
+        stickyEmpty: true
+      })
+      wrapper.unmount()
+    })
+
+    it('should show discrete header with empty data when `ellipsis`, `scroll-x` and `max-height` are set', () => {
+      const wrapper = mount(() => (
+        <NDataTable
+          columns={ellipsisColumns}
+          data={[]}
+          scroll-x={1800}
+          max-height={300}
+        />
+      ))
+      expectHeaderAndEmpty(wrapper, {
+        discreteHeader: true,
+        stickyEmpty: true
+      })
+      wrapper.unmount()
+    })
+
+    it('should show header with empty data when `virtual-scroll` is set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={columns} data={[]} virtual-scroll />
+      ))
+      // virtual list is disabled while empty, header stays in body
+      expectHeaderAndEmpty(wrapper)
+      wrapper.unmount()
+    })
+
+    it('should hide empty content when `loading` is set', () => {
+      const wrapper = mount(() => (
+        <NDataTable columns={columns} data={[]} loading />
+      ))
+      expectHeaderAndEmpty(wrapper, { stickyEmpty: true })
+      expect(wrapper.find('.n-data-table-empty').classes()).toContain(
+        'n-data-table-empty--hide'
+      )
+      wrapper.unmount()
+    })
   })
 
   it('should work with `children` prop', async () => {
@@ -1327,14 +1618,19 @@ describe('props.columns', () => {
       checkedRowKeys.value = e
     }
 
-    const wrapper = mount(() => (
-      <NDataTable
-        columns={columns}
-        data={data}
-        onUpdateCheckedRowKeys={handleCheck}
-        checked-row-keys={checkedRowKeys.value}
-      />
-    ))
+    const wrapper = mount(
+      () => (
+        <NDataTable
+          columns={columns}
+          data={data}
+          onUpdateCheckedRowKeys={handleCheck}
+          checked-row-keys={checkedRowKeys.value}
+        />
+      ),
+      {
+        attachTo: document.body
+      }
+    )
 
     const radios = wrapper.findAll('.n-radio')
 
@@ -1343,10 +1639,47 @@ describe('props.columns', () => {
 
     await radios[1].trigger('click')
 
-    setTimeout(() => {
-      expect(radios[1].classes()).toContain('n-radio--checked')
-      expect(radios[4].classes()).not.toContain('n-radio--checked')
-    }, 0)
+    expect(radios[1].classes()).toContain('n-radio--checked')
+    expect(radios[4].classes()).not.toContain('n-radio--checked')
+
+    wrapper.unmount()
+  })
+
+  it('should not throw when selecting from selection extra menu', async () => {
+    const errors: unknown[] = []
+    const wrapper = mount(NDataTable, {
+      attachTo: document.body,
+      global: {
+        config: {
+          errorHandler: (err) => {
+            errors.push(err)
+          }
+        }
+      },
+      props: {
+        columns: [
+          {
+            type: 'selection',
+            options: ['all', 'none']
+          },
+          {
+            title: 'Name',
+            key: 'name'
+          }
+        ],
+        data: [
+          { name: 'a', key: 1 },
+          { name: 'b', key: 2 }
+        ],
+        rowKey: (row: { key: number }) => row.key
+      }
+    })
+
+    expect(wrapper.find('.n-data-table-check-extra').exists()).toBe(true)
+    wrapper.findComponent({ name: 'Dropdown' }).vm.$emit('select', 'all')
+    await nextTick()
+    expect(errors).toEqual([])
+
     wrapper.unmount()
   })
 })

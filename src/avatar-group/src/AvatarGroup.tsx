@@ -1,21 +1,14 @@
+import type { CSSProperties, PropType, Ref, SlotsType, VNode } from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
 import type { Size } from '../../avatar/src/interface'
-import type { AvatarGroupTheme } from '../styles'
+import type { AvatarGroupTheme, AvatarGroupThemeOverrides } from '../styles'
 import type {
   AvatarGroupAvatarSlotProps,
+  AvatarGroupOption,
   AvatarGroupRestSlotProps
-} from './interface'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  provide,
-  type SlotsType,
-  type VNode
-} from 'vue'
+} from './public-types'
+import { computed, defineComponent, h, provide } from 'vue'
 import { useConfig, useTheme } from '../../_mixins'
 import { useRtl } from '../../_mixins/use-rtl'
 import NAvatar from '../../avatar/src/Avatar'
@@ -27,12 +20,11 @@ export interface AvatarGroupInjection {
   size?: Size | undefined
 }
 
-export interface AvatarGroupOption {
-  src: string
-}
-
 export const avatarGroupProps = {
-  ...(useTheme.props as ThemeProps<AvatarGroupTheme>),
+  ...(useTheme.props as ThemeProps<
+    AvatarGroupTheme,
+    AvatarGroupThemeOverrides
+  >),
   max: Number,
   maxStyle: [Object, String] as PropType<CSSProperties | string>,
   options: {
@@ -101,7 +93,7 @@ export default defineComponent({
         return {
           '--n-gap': mergedThemeRef.value.self.gap
         }
-      })
+      }) as Ref<CSSProperties>
     }
   },
   render() {
@@ -136,20 +128,20 @@ export default defineComponent({
           )
         })}
         {restOptions !== undefined
-        && restOptions.length > 0
-        && ($slots.rest ? (
-          $slots.rest({ options: restOptions, rest: restOptions.length })
-        ) : (
-          <NAvatar
-            style={this.maxStyle}
-            theme={mergedTheme.peers.Avatar}
-            themeOverrides={mergedTheme.peerOverrides.Avatar}
-          >
-            {{
-              default: () => `+${restOptions.length}`
-            }}
-          </NAvatar>
-        ))}
+          && restOptions.length > 0
+          && ($slots.rest ? (
+            $slots.rest({ options: restOptions, rest: restOptions.length })
+          ) : (
+            <NAvatar
+              style={this.maxStyle}
+              theme={mergedTheme.peers.Avatar}
+              themeOverrides={mergedTheme.peerOverrides.Avatar}
+            >
+              {{
+                default: () => `+${restOptions.length}`
+              }}
+            </NAvatar>
+          ))}
       </div>
     )
   }

@@ -1,12 +1,12 @@
-import type { CSSProperties, HTMLAttributes, PropType, VNode } from 'vue'
+import type { CSSProperties, HTMLAttributes, PropType, Ref, VNode } from 'vue'
 import type { ThemeProps } from '../../../_mixins'
 import type {
   ExtractInternalPropTypes,
   ExtractPublicPropTypes
 } from '../../../_utils'
-import type { ScrollbarTheme } from '../styles'
+import type { ScrollbarTheme, ScrollbarThemeOverrides } from '../styles'
 import { off, on } from 'evtd'
-import { depx, getPadding, getPreciseEventTarget } from 'seemly'
+import { depx, getPadding, getPreciseEventTarget, pxfy } from 'seemly'
 import { useIsIos } from 'vooks'
 import {
   computed,
@@ -25,6 +25,17 @@ import { useConfig, useRtl, useTheme, useThemeClass } from '../../../_mixins'
 import { rtlInset, useReactivated, Wrapper } from '../../../_utils'
 import { scrollbarLight } from '../styles'
 import style from './styles/index.cssr'
+
+interface MergedScrollOptions {
+  left?: number
+  top?: number
+  el?: HTMLElement
+  position?: 'top' | 'bottom'
+  behavior?: ScrollBehavior
+  debounce?: boolean
+  index?: number
+  elSize?: number
+}
 
 export interface ScrollTo {
   (x: number, y: number): void
@@ -74,7 +85,7 @@ export interface ScrollbarInst extends ScrollbarInstMethods {
 }
 
 const scrollbarProps = {
-  ...(useTheme.props as ThemeProps<ScrollbarTheme>),
+  ...(useTheme.props as ThemeProps<ScrollbarTheme, ScrollbarThemeOverrides>),
   duration: {
     type: Number,
     default: 0
@@ -106,6 +117,7 @@ const scrollbarProps = {
     (scrollLeft: number) => void
   >,
   internalHoistYRail: Boolean,
+  internalExposeWidthCssVar: Boolean,
   yPlacement: {
     type: String as PropType<'left' | 'right'>,
     default: 'right'
@@ -359,16 +371,6 @@ const Scrollbar = defineComponent({
       if (onResize)
         onResize(e)
       sync()
-    }
-    interface MergedScrollOptions {
-      left?: number
-      top?: number
-      el?: HTMLElement
-      position?: 'top' | 'bottom'
-      behavior?: ScrollBehavior
-      debounce?: boolean
-      index?: number
-      elSize?: number
     }
     const scrollBy: ScrollBy = (
       options: ScrollOptions | number,
@@ -800,7 +802,10 @@ const Scrollbar = defineComponent({
       handleContainerResize,
       handleYScrollMouseDown,
       handleXScrollMouseDown,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      containerWidth: containerWidthRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -887,7 +892,12 @@ const Scrollbar = defineComponent({
                 `${mergedClsPrefix}-scrollbar-container`,
                 this.containerClass
               ]}
-              style={this.containerStyle}
+              style={[
+                this.containerStyle,
+                this.internalExposeWidthCssVar
+                  ? { '--n-scrollbar-current-width': pxfy(this.containerWidth) }
+                  : undefined
+              ]}
               onScroll={this.handleScroll}
               onWheel={this.onWheel}
             >
@@ -910,7 +920,7 @@ const Scrollbar = defineComponent({
                         this.contentClass
                       ]}
                     >
-                      {$slots}
+                      {$slots.default?.()}
                     </div>
                   )
                 }}

@@ -10,6 +10,7 @@ custom-field.vue
 multiple.vue
 checkbox.vue
 check-strategy.vue
+show-line.vue
 filterable.vue
 check-strategy-debug.vue
 action.vue
@@ -19,6 +20,7 @@ file-picker.vue
 debug.vue
 field-search-debug.vue
 render-debug.vue
+rtl-debug.vue
 ```
 
 ## API
@@ -41,6 +43,7 @@ render-debug.vue
 | disabled | `boolean` | `false` | 是否禁用 |  |
 | ellipsis-tag-popover-props | `PopoverProps` | `undefined` | 选中选项过多省略显示时，预览弹出 `popover` 的属性 | 2.37.0 |
 | expanded-keys | `Array<string \| number>` | `undefined` | 展开节点的 key |  |
+| indent | `number` | `24` | 树的每一级缩进的大小 | 2.41.1 |
 | indeterminate-keys | `string \| number` | `undefined` | 部分选中选项的 key |  |
 | filterable | `boolean` | `false` | 是否可过滤 |  |
 | filter | `(pattern: string, option: TreeSelectOption) => boolean` | - | 过滤器函数 |  |
@@ -63,6 +66,7 @@ render-debug.vue
 | render-switcher-icon | `() => VNodeChild` | `undefined` | 节点展开开关的渲染函数 | 2.30.7 |
 | render-tag | `(props: { option: TreeSelectOption, handleClose: () => void }) => VNodeChild` | `undefined` | 控制标签的渲染 | 2.30.7 |
 | separator | `string` | `' / '` | 数据分隔符 |  |
+| show-line | `boolean` | `false` | 是否显示树的连接线 | 2.44.0 |
 | show-path | `boolean` | `false` | 是否在选择器中显示选项路径 |  |
 | size | `'small' \| 'medium' \| 'large'` | `'medium'` | 组件尺寸 |  |
 | status | `'success' \| 'warning' \| 'error'` | `undefined` | 验证状态 | 2.27.0 |

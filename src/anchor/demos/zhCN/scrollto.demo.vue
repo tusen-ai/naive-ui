@@ -2,34 +2,19 @@
 # 滚动到
 </markdown>
 
-<script lang="ts">
+<script lang="ts" setup>
 import type { AnchorInst } from 'naive-ui'
-import { defineComponent, ref } from 'vue'
+import { ref } from 'vue'
 
-export default defineComponent({
-  setup() {
-    const anchorRef = ref<AnchorInst | null>(null)
-    const scrollTo = (href: string) => {
-      anchorRef.value?.scrollTo(href)
-    }
-    return {
-      anchorRef,
-      scrollTo
-    }
-  }
-})
+const anchorRef = ref<AnchorInst | null>(null)
+function scrollTo(href: string) {
+  anchorRef.value?.scrollTo(href)
+}
 </script>
 
 <template>
   <div style="height: 200px; padding-left: 200px">
-    <n-anchor
-      ref="anchorRef"
-      affix
-      :trigger-top="24"
-      :top="88"
-      :bound="24"
-      style="z-index: 1"
-    >
+    <n-anchor ref="anchorRef" :bound="24" style="z-index: 1">
       <n-anchor-link title="演示" href="#演示">
         <n-anchor-link title="基础用法" href="#basic.vue" />
         <n-anchor-link title="忽略间隔" href="#ignore-gap.vue" />

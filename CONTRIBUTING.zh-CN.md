@@ -9,7 +9,7 @@
 # 开启开发服务器，注意热更新不是很好用
 # 如果你觉得哪里有问题，刷新页面即可
 # 第一次运行打不开时，你可以试试刷新几次浏览器
-# 需要 pnpm 在 7.0.0 及以上版本
+# 需要 pnpm 在 11.10.0 及以上版本
 pnpm run dev
 
 # 测试
@@ -30,7 +30,7 @@ pnpm run lint:type
 # 上面俩个都检查
 pnpm run lint
 
-# 构建文档网站（如果 vercel 的预览挂掉了，你可能需要先运行一下 `git clean -fdx`）
+# 构建文档网站（如果网站构建失败了，你可能需要先运行一下 `git clean -fdx`）
 pnpm run build:site
 ```
 

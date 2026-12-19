@@ -2,9 +2,262 @@
 
 ## NEXT_VERSION
 
+### Feats
+
+- `n-split` 新增 `lazy` 属性，支持延迟更新面板尺寸直到拖拽结束
+
+## 2.45.3
+
+`2026-08-28`
+
+### Fixes
+
+- 修复 `n-pagination` 页数较多时从末页跳回首页报错的问题
+- 修复 `n-select`、`n-cascader`、`n-tree-select`、`n-date-picker`、`n-time-picker` 在焦点离开菜单时报错的问题
+- 修复 `n-modal` 在 `dialog`、`confirm` 预设下 `positive-click`、`negative-click`、`close` 事件不生效，以及 `card` 预设下 `close` 事件被触发两次的问题，关闭 [#8188](https://github.com/tusen-ai/naive-ui/issues/8188)
+
+## 2.45.2
+
+`2026-08-21`
+
+### Fixes
+
+- 修复 `n-ellipsis` 未设置 `expand-trigger` 时点击报错的问题
+- 修复 `n-modal` 点击遮罩无法关闭的问题
+- 修复 `n-data-table` 数据变为空时表头横向滚动位置被重置的问题
+
+## 2.45.1
+
+`2026-08-20`
+
+### i18n
+
+- 新增 afZA、amET、beBY、bgBG、bnBD、caES、elGR、esES、euES、fiFI、filPH、glES、guIN、heIL、hiIN、hrHR、huHU、hyAM、isIS、kaGE、kkKZ、knIN、kyKG、loLA、ltLT、lvLV、mkMK、mlIN、mnMN、mrIN、msMY、myMM、neNP、paIN、ptPT、rmCH、roRO、siLK、slSI、sqAL、srRS、swKE、taIN、teIN、urPK、zuZA locale
+
+### Fixes
+
+- 修复 `ugCN` locale 未导出的问题
+- 修复 `n-data-table`、`n-equation` 在未包裹 `n-config-provider` 时出现 `injection "n-config-provider" not found` 警告
+- 修复 `useDialog` 的 `onPositiveClick`、`onNegativeClick`、`onClose` 被识别为数组的问题，关闭 [#8186](https://github.com/tusen-ai/naive-ui/issues/8186)
+- 修复 `useNotification` 的 `onClose` 被识别为数组的问题
+- 修复 `n-modal` / `useModal` 对话框操作回调被识别为数组的问题
+- 修复 `n-dropdown` 的 `on-update:show` 被触发两次的问题
+- 修复 `n-data-table` 在 `keep-alive` 内恢复显示时可能报错
+
+## 2.45.0
+
+`2026-08-16`
+
+### Breaking Changes
+
+- 自此版本起，包产物改为使用 vue-jsx-vapor 构建。从底层来看，这是个较大的变更，但是此变更预期不会造成破坏性影响，即用户使用 naive-ui 的方式不会有变化，naive-ui 的表现也不会有变化。使用 vue-jsx-vapor 构建不代表 naive-ui 是原生 vapor 构建产物，它依然是 vdom 结构，如果你需要在纯 vapor app 中使用 naive-ui，仍然需要将 interop 设为 true。此版本在发布前进行过测试，但是无法保证不会出任何问题，如果您遇到任何相关问题，可以在 GitHub 中进行反馈，我们会尽快进行处理。
+
+### i18n
+
+- 新增 nnNO locale
+- 更新 nbNO locale
+- 翻译日文 locale 中的 `DatePicker.weekPlaceholder`
+
+### Perf
+
+- 大幅减小构建产物中 `.d.ts` 的体积
+
+### Feats
+
+- `n-form` 的 `validate` 方法支持按 path 过滤表项，关闭 [#7475](https://github.com/tusen-ai/naive-ui/issues/7475)
+- `n-input` 新增 `colorHover` 主题变量
+- `n-checkbox-group`、`n-radio-group` 新增 `options`、`label-field`、`value-field` 属性，关闭 [#7505](https://github.com/tusen-ai/naive-ui/issues/7505)
+- `n-upload` 新增 `always-show-actions` 属性，关闭 [#8073](https://github.com/tusen-ai/naive-ui/issues/8073)
+- `n-image` 新增 `keep-drag-offset` 属性，关闭 [#7544](https://github.com/tusen-ai/naive-ui/issues/7544)
+- `n-data-table` 新增 `getFilteredAndSortedData` 和 `getCurrentPageData` 方法，关闭 [#8088](https://github.com/tusen-ai/naive-ui/issues/8088)
+- `n-tabs` 新增 `show-scroll-button` 和 `center-active-tab` 属性，关闭 [#5846](https://github.com/tusen-ai/naive-ui/issues/5846)、[#2128](https://github.com/tusen-ai/naive-ui/issues/2128)
+- `n-tabs` 新增 `scrollToCurrentTab` 方法，关闭 [#7548](https://github.com/tusen-ai/naive-ui/issues/7548)
+- `n-tabs` 支持 RTL，`placement` 新增 `'start'`、`'end'`
+- `n-rate` 新增 `on-update:hover-value` 属性，关闭 [#8131](https://github.com/tusen-ai/naive-ui/issues/8131)
+- `n-collapse-transition` 新增 `display-directive` 属性，关闭 [#6453](https://github.com/tusen-ai/naive-ui/issues/6453)
+
+### Fixes
+
+- 修复 `n-modal` 遮罩层位于 scrollbar 内部导致 `Blocked aria-hidden on an element because its descendant retained focus` 警告，关闭 [#7556](https://github.com/tusen-ai/naive-ui/issues/7556)
+- 修复 `n-color-picker` 传入的 style、click 事件不生效，关闭 [#7528](https://github.com/tusen-ai/naive-ui/issues/7528)
+- 修复 `n-data-table` 的 `scrollTo` 方法类型缺失，关闭 [#7554](https://github.com/tusen-ai/naive-ui/issues/7554)
+- 修复 `n-data-table` 的 empty 状态在设定高度后没有垂直居中显示，关闭 [#7546](https://github.com/tusen-ai/naive-ui/issues/7546)
+- 修复 `n-spin` 未传入 `strokeWidth` 时无法按 `size` 使用内置线宽（被 Loading 的默认值覆盖）的问题，关闭 [#8061](https://github.com/tusen-ai/naive-ui/issues/8061)
+- 修复 `n-upload` 在受控模式下 `custom-request` 中同步调用 `onError` 时多文件状态更新丢失的问题，关闭 [#7366](https://github.com/tusen-ai/naive-ui/issues/7366)
+- 修复 `n-image` 开启 `lazy` 后图片加载失败时 error slot 和 fallbackSrc 失效的问题
+- 修复 `n-modal` 拖拽位置在渲染被重置的问题
+- 修复 `n-tabs` 导航尺寸变化后标签栏过渡动画被禁用的问题，关闭 [#7406](https://github.com/tusen-ai/naive-ui/issues/7406)
+- 修复 `vitest-setup.ts` 被输出到构建产物的问题
+- 修复 `n-dynamic-tags` 在输入法合成（IME composition）期间按 Enter 确认候选词时会误提交标签的问题
+- 修复 `n-image` 图片加载失败时 `placeholder` 插槽与 `error` 插槽同时显示的问题，关闭 [#7526](https://github.com/tusen-ai/naive-ui/issues/7526)
+- 修复 `n-space` `size` 属性设置为 `0` 时不生效的问题，关闭 [#7530](https://github.com/tusen-ai/naive-ui/issues/7530)
+- 修复 `n-date-picker` 在 `type="datetime"` 时点击面板清空按钮会连续触发两次 `update:value` 的问题，关闭 [#8070](https://github.com/tusen-ai/naive-ui/issues/8070)
+- 修复 `n-input-otp` 在浏览器扩展自动填充时将完整 OTP 写入单个输入框时只保留最后一个字符的问题，关闭 [#7540](https://github.com/tusen-ai/naive-ui/pull/7540)
+- 修复 `n-menu` 在缩起（collapsed）状态下选项包含 `type="group"` 分组时菜单项图标未居中的问题，关闭 [#8105](https://github.com/tusen-ai/naive-ui/issues/8105)
+- 修复 `n-data-table` 在数据为空且列设置了 `ellipsis` 时不渲染表头的问题，关闭 [#8118](https://github.com/tusen-ai/naive-ui/issues/8118)
+
+## 2.44.1
+
+`2026-03-08`
+
+### Feats
+
+- `n-config-provider` 在 `component-options` 中新增按组件配置 `size`（`AutoComplete`、`Cascader`、`ColorPicker`、`DatePicker`、`InputNumber`、`InputOtp`、`Mention`、`Select`、`TimePicker`、`Transfer`、`TreeSelect`）
+
+### Fixes
+
+- 修复 `n-config-provider` 部分组件的 `size` 全局配置不生效
+- 修复 `n-card` 开启 `content-scrollable` 时内部 scrollbar 触发 Non-function value encountered for default slot 的vue警告，关闭 [#7556](https://github.com/tusen-ai/naive-ui/issues/7556)
+
+## 2.44.0
+
+`2026-03-08`
+
+### Breaking Changes
+
+- `n-color-picker` 重构 DOM 结构和 trigger 相关的类名
+- `n-card` 中 `n-card__content` 类名改为 `n-card-content`
+- `n-select` 点击清空按钮时默认会删除通过 `tag` 属性创建的选项
+
+### Feats
+
+- `n-color-picker` 新增 `trigger` slot，关闭 [#7192](https://github.com/tusen-ai/naive-ui/issues/7192)
+- `n-select` 新增 `clear-created-options-on-clear` 属性，用于在开启 `tag` 且可清空时控制点击清空是否同时清空通过 tag 创建的选项
+- `n-select` `n-auto-complete` `n-mention` `n-popselect` `n-cascader` `n-pagination` 新增 `scrollbar-props` 属性
+- `n-config-provider` 新增组件级 `renderEmpty` 配置（`Cascader`、`DataTable`、`Select`、`Transfer`、`Tree`、`TreeSelect`）
+- `n-config-provider` 在 `component-options` 中新增按组件配置 `size`（`Button`、`Card`、`Checkbox`、`DataTable`、`Descriptions`、`Dropdown`、`DynamicTags`、`Form`、`Input`、`Pagination`、`Popselect`、`Radio`、`Rate`、`Result`、`Skeleton`、`Space`、`Switch`、`Table`、`Tabs`、`Tag`），关闭 [#356](https://github.com/tusen-ai/naive-ui/issues/356)
+- `n-upload` 的 `submit` 方法新增 `retry` 属性。
+- `n-breadcrumb-item` 新增 `show-separator` 属性，用于配合 `transition-group` 使用时手动控制分隔符显隐，关闭 [#3614](https://github.com/tusen-ai/naive-ui/issues/3614)
+- `n-card` 新增 `content-scrollable` 属性，关闭 [#4848](https://github.com/tusen-ai/naive-ui/issues/4848)、[#6759](https://github.com/tusen-ai/naive-ui/pull/6759)
+- `n-date-picker` 新增 `fast-year-select` 参数
+- `n-date-picker` 新增 `fast-month-select` 参数
+- `n-button` 增加 `spin-props` 属性
+- `n-cascader` 增加 `spin-props` 属性
+- `n-log` 增加 `spin-props` 属性
+- `n-message` 增加 `spin-props` 属性
+- `n-switch` 增加 `spin-props` 属性
+- `n-tree` 增加 `spin-props` 属性
+- `n-spin` 增加 `radius` 和 `scale` 属性
+- `n-tree-select` 增加 `show-line` 属性
+
+### Fixes
+
+- 修复 `katex` 类型兼容问题，升级到 `0.16.28` 并移除 `@types/katex` 依赖，关闭 [#7423](https://github.com/tusen-ai/naive-ui/issues/7423)
+- 修复 `n-select` 清除动态创建的选项时，同时启用 `tag` 和 `clearable` 属性时清除不生效的问题，关闭 [#7405](https://github.com/tusen-ai/naive-ui/issues/7405)
+- 修复 `n-modal` 监听事件未移除，关闭 [#7341](https://github.com/tusen-ai/naive-ui/issues/7341)
+- 修复 `n-marquee` 组件 Non-function value encountered for default slot 警告
+- 修复 `n-data-table` 的 empty 状态在 `display: flex` 的容器中不展示
+- 修复 `n-data-table` 的在 empty 状态下，配合 `max-height` 或者 `flex-height`，header 部分没有滚动条，关闭 [#7479](https://github.com/tusen-ai/naive-ui/pull/7479)
+- 修复 `n-input`、`n-select`、`n-date-picker`、`n-auto-complete`、`n-cascader`、`n-color-picker`、`n-input-number`、`n-input-otp`、`n-mention`、`n-time-picker`、`n-transfer`、`n-tree-select` 未读取 `n-config-provider` 的全局 `size` 配置
+- 修复 `n-data-table`、`n-tag` 的 `size` 属性默认值导致全局配置无法生效
+
+## 2.43.2
+
+`2025-11-16`
+
+### Fixes
+
+- 修复 seemly 依赖的版本未更新到最新
+- 修复 `n-progress` 使用仪表盘模式超过 100% 之后样式不正确，关闭 [#6627](https://github.com/tusen-ai/naive-ui/issues/6627)
+- 修复 `n-modal` 在 `show-mask` 为 `false` 的情况下，外部内容不能被操作
+
+### Feats
+
+- `n-date-picker` 的 `defaultTime` 属性可以接受返回格式化字符串的函数
+- `n-steps` 增加 `content-placement` 属性，关闭 [#7044](https://github.com/tusen-ai/naive-ui/issues/7044)
+
+## 2.43.1
+
+`2025-09-14`
+
+- 修复 esm 格式的产物使用 `lodash` 而非 `lodash-es`
+
+## 2.43.0
+
+`2025-09-13`
+
+### Breaking Changes
+
+- Modal 内部的关闭按钮将无法通过键盘聚焦，并且不再是默认的焦点
+
+### i18n
+
+- Add daDK locale.
+
+### Fixes
+
+- 修复 `n-color-picker` 的 trigger 文字黑白颜色效果不明显问题，关闭 [#7074](https://github.com/tusen-ai/naive-ui/issues/7074)
+- 修复 `n-image` 放大缩小在 `da-DK` `sv-SE` 本地化的文案
+- 修复 `n-popover` 的 `themeOverrides` 属性没有 `Scrollbar` 样式配置
+- 修复 `n-input` 的 `themeOverrides` 属性没有 `Scrollbar` 样式配置
+- 修复 `n-anchor` 对页面底部的 link 无法通过点击激活，关闭 [#7033](https://github.com/tusen-ai/naive-ui/issues/7033)，关闭 [#6918](https://github.com/tusen-ai/naive-ui/issues/6918)、[#6844](https://github.com/tusen-ai/naive-ui/issues/6844)、[#6782](https://github.com/tusen-ai/naive-ui/issues/6782)
+- 修复 `n-upload` 组件 `'Non-function value encountered for default slot'` 警告
+- 修复 `n-input` 的 `input-props` 属性设置 `tabindex` 不生效的问题
+- 修复 `n-tab` 在多层 tab 嵌套的场景下，阴影的伪类样式冲突，关闭 [#6854](https://github.com/tusen-ai/naive-ui/issues/6854)
+- 修复 `n-menu` 在父节点设置 `disabled`，子节点为 `type: "group"` 的禁用样式失效，关闭 [#6792](https://github.com/tusen-ai/naive-ui/issues/6792)
+- 修复 `n-input-group-label` 没有注入 `formItemInjectionKey`，导致 `size` 属性失效的问题，关闭 [#7066](https://github.com/tusen-ai/naive-ui/issues/7066)
+- 修复 `n-carousel` 只有一张图的情況下样式错乱的问题，关闭 [#6476](https://github.com/tusen-ai/naive-ui/issues/6476)
+- 修复 `n-progress` 多个 `type="circle"`情况下样式覆盖问题，关闭 [#7172](https://github.com/tusen-ai/naive-ui/issues/7172)
+- 修复 `n-marquee` 组件 'Non-function value encountered for default slot' 警告
+- 修复 `n-upload` icon 导致的内存泄露问题
+
 ### Features
 
-- 为 Split组件添加了 lazy 延迟渲染属性
+- `n-data-table` 的列增加 `customNextSortOrder` 属性，关闭 [#6850](https://github.com/tusen-ai/naive-ui/issues/6850)
+- 新增 `n-avatar-group` 对应的泛型组件 `NGAvatarGroup`，关闭 [#6909](https://github.com/tusen-ai/naive-ui/issues/6909)
+- `n-avatar-group` 新增 `size` 属性
+- `n-popover` 支持 RTL
+- `n-tooltip` 支持 RTL
+- `n-upload` 支持 RTL
+- `n-tree-select` 支持 RTL
+- `useDialog` 的选项支持 `z-index`，关闭 [#4349](https://github.com/tusen-ai/naive-ui/issues/4349)
+- 新增组件 `n-heatmap`
+- `n-image` 增加 `showPreview` 方法，关闭 [#6695](https://github.com/tusen-ai/naive-ui/issues/6695)
+- 新增 `n-image-preview` 组件
+- `n-image-group` 可以脱离 `n-image` 使用
+- `n-input-otp` 增加 `focusOnChar` 方法，关闭 [#7073](https://github.com/tusen-ai/naive-ui/issues/7073)
+- `n-form-item` 新增 `content-class`、`content-style` 属性
+- `n-message` 增加 `border` 主题变量，关闭 [#7105](https://github.com/tusen-ai/naive-ui/issues/7105)
+- `n-modal` 增加 `mask-visible` 属性
+- `useModal` 新增 `render` 函数，关闭 [#5857](https://github.com/tusen-ai/naive-ui/issues/5857)
+- `n-card` 新增 `close-focusable` 属性
+- `n-dialog` 新增 `close-focusable` 属性
+- `n-form-item` 增加 `invalidateLabelWidth` 方法，`n-form` 增加 `invalidateLabelWidths` 方法，关闭 [#5939](https://github.com/tusen-ai/naive-ui/issues/5939)
+
+## 2.42.0
+
+`2025-06-17`
+
+### Breaking Changes
+
+- 修复 `n-date-picker` 的 `time-picker-format` 属性不生效的问题，这个属性之前被错误的拼写为 `timer-picker-format`，关闭 [#6820](https://github.com/tusen-ai/naive-ui/issues/6820)
+
+### Fixes
+
+- 修复 `n-input-otp` 组件，当被禁用（disabled、readonly）时移除事件绑定，防止禁用状态下仍可触发交互行为，修复宽度样式权重冲突问题
+- 修复 `n-date-picker` 在 `type="datetimerange"` 情况下，设定 `default-time` 会影响 `shortcuts` 选项选中的值，关闭 [#6902](https://github.com/tusen-ai/naive-ui/pull/6902)、[#6901](https://github.com/tusen-ai/naive-ui/pull/6901)
+- 修复 `n-radio`、`n-radio-button` 中无法正常使用 `n-popover`，关闭 [#6837](https://github.com/tusen-ai/naive-ui/pull/6837)、[#6832](https://github.com/tusen-ai/naive-ui/pull/6832)
+- 优化图层过多导致的滚动性能问题，关闭 [#6887](https://github.com/tusen-ai/naive-ui/issues/6887)
+
+### Features
+
+- `n-anchor-link` 新增 `title` slot，关闭 [#6845](https://github.com/tusen-ai/naive-ui/issues/6845)
+
+## 2.41.1
+
+`2025-06-08`
+
+### Fixes
+
+- 修复 `n-tabs` TabPane tab slots 的类型异常
+- 修复 `n-data-table` 可排序表格背景颜色变量丢失，关闭 [#6521](https://github.com/tusen-ai/naive-ui/issues/6521)
+
+### Features
+
+- 🌟 新增 `n-input-otp` 组件，关闭 [#1385](https://github.com/tusen-ai/naive-ui/issues/1385)、[#5681](https://github.com/tusen-ai/naive-ui/issues/5681)、[#6222](https://github.com/tusen-ai/naive-ui/issues/6222)
+- `n-upload` 新增 `custom-download` 属性，关闭 [#5946](https://github.com/tusen-ai/naive-ui/issues/5946)、[#6800](https://github.com/tusen-ai/naive-ui/issues/6800)
+- `n-upload` 新增 `uploadDownload` 工具方法
+- `n-tree-select` 新增 `indent` 属性
 
 ## 2.41.0
 

@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
+import { NBaseFocusDetector } from '../../_internal'
 import { NInput } from '../../input'
 import { NTimePicker } from '../index'
 
@@ -104,7 +105,7 @@ describe('n-time-picker', () => {
   })
 
   it('should work with `on-blur` prop', async () => {
-    const onBlur = jest.fn()
+    const onBlur = vi.fn()
     const wrapper = mount(NTimePicker, {
       props: { onBlur }
     })
@@ -114,7 +115,7 @@ describe('n-time-picker', () => {
     wrapper.unmount()
   })
   it('should work with `on-blur` prop when use `ok` button', async () => {
-    const onBlur = jest.fn()
+    const onBlur = vi.fn()
     const Render = () => {
       return h('div', null, [
         h(NTimePicker, {
@@ -145,12 +146,26 @@ describe('n-time-picker', () => {
   })
 
   it('should work with `on-focus` prop', async () => {
-    const onFocus = jest.fn()
+    const onFocus = vi.fn()
     const wrapper = mount(NTimePicker, {
       props: { onFocus }
     })
     await wrapper.find('input').trigger('focus')
     expect(onFocus).toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('should not throw when focus leaves the menu', async () => {
+    const errorHandler = vi.fn()
+    const wrapper = mount(NTimePicker, {
+      attachTo: document.body,
+      props: { show: true },
+      global: { config: { errorHandler } }
+    })
+    const detector = wrapper.findComponent(NBaseFocusDetector)
+    expect(detector.exists()).toBe(true)
+    await detector.trigger('blur')
+    expect(errorHandler).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })

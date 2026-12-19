@@ -1,4 +1,5 @@
-import { mount, type VueWrapper } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import { Fragment, h } from 'vue'
 import { NForm, NFormItem } from '../../form'
 import { NCheckbox, NCheckboxGroup } from '../index'
@@ -37,7 +38,7 @@ describe('n-checkbox', () => {
   })
 
   it('should work with `checked-value` prop', async () => {
-    const onUpdateChecked = jest.fn()
+    const onUpdateChecked = vi.fn()
     const wrapper = mount(NCheckbox, {
       props: {
         checkedValue: 'fooo',
@@ -136,7 +137,7 @@ describe('n-checkbox', () => {
   })
 
   it('should work with `on-update:checked` & `onUpdateChecked` prop', async () => {
-    const onClick = jest.fn()
+    const onClick = vi.fn()
     const wrapper = mount(NCheckbox, {
       props: {
         'onUpdate:checked': onClick,
@@ -235,7 +236,7 @@ describe('n-checkbox-group', () => {
   })
 
   it('should work with `on-update:value` prop', async () => {
-    const onClick = jest.fn()
+    const onClick = vi.fn()
     const wrapper = mount(NCheckboxGroup, {
       props: {
         'on-update:value': onClick
@@ -245,7 +246,60 @@ describe('n-checkbox-group', () => {
       }
     })
     await wrapper.findComponent(NCheckbox).trigger('click')
-    expect(onClick).toBeCalled()
+    expect(onClick).toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('should work with `options` prop', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(NCheckboxGroup, {
+      props: {
+        defaultValue: [1],
+        options: [
+          { label: 'One', value: 1 },
+          { label: 'Two', value: 2 },
+          { label: 'Disabled', value: 3, disabled: true }
+        ],
+        onUpdateValue
+      }
+    })
+    const checkboxes = wrapper.findAll('.n-checkbox')
+    expect(checkboxes).toHaveLength(3)
+    expect(checkboxes[0].text()).toContain('One')
+    expect(checkboxes[0].classes()).toContain('n-checkbox--checked')
+    expect(checkboxes[2].classes()).toContain('n-checkbox--disabled')
+
+    await checkboxes[1].trigger('click')
+    expect(onUpdateValue).toHaveBeenCalledWith([1, 2], {
+      actionType: 'check',
+      value: 2
+    })
+    wrapper.unmount()
+  })
+
+  it('should support custom option fields and ignore the default slot', () => {
+    const wrapper = mount(NCheckboxGroup, {
+      props: {
+        defaultValue: [2],
+        options: [
+          { name: 'One', id: 1 },
+          { name: 'Two', id: 2 }
+        ],
+        labelField: 'name',
+        valueField: 'id'
+      },
+      slots: {
+        default: () => <NCheckbox value={3} label="Ignored" />
+      }
+    })
+    const checkboxes = wrapper.findAll('.n-checkbox')
+    expect(checkboxes).toHaveLength(2)
+    expect(checkboxes.map(checkbox => checkbox.text())).toEqual([
+      'One',
+      'Two'
+    ])
+    expect(checkboxes[1].classes()).toContain('n-checkbox--checked')
+    expect(wrapper.text()).not.toContain('Ignored')
     wrapper.unmount()
   })
 

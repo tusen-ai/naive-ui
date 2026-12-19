@@ -1,6 +1,7 @@
+export type * from './src/public-types'
 export { default as NRadio, radioProps } from './src/Radio'
 export type { RadioProps } from './src/Radio'
 export { default as NRadioButton, radioButtonProps } from './src/RadioButton'
 export type { RadioButtonProps } from './src/RadioButton'
 export { default as NRadioGroup, radioGroupProps } from './src/RadioGroup'
-export type { RadioGroupProps } from './src/RadioGroup'
+export type { RadioGroupOption, RadioGroupProps } from './src/RadioGroup'

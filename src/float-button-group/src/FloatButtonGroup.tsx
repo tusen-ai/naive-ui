@@ -1,27 +1,14 @@
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  provide,
-  type Ref,
-  toRef
-} from 'vue'
-import {
-  type ThemeProps,
-  useConfig,
-  useTheme,
-  useThemeClass
-} from '../../_mixins'
-import {
-  createInjectionKey,
-  type ExtractPublicPropTypes,
-  formatLength
-} from '../../_utils'
-import floatButtonGroupLight, {
-  type FloatButtonGroupTheme
+import type { CSSProperties, PropType, Ref } from 'vue'
+import type { ThemeProps } from '../../_mixins'
+import type { ExtractPublicPropTypes } from '../../_utils'
+import type {
+  FloatButtonGroupTheme,
+  FloatButtonGroupThemeOverrides
 } from '../styles/light'
+import { computed, defineComponent, h, provide, toRef } from 'vue'
+import { useConfig, useTheme, useThemeClass } from '../../_mixins'
+import { createInjectionKey, formatLength } from '../../_utils'
+import floatButtonGroupLight from '../styles/light'
 import style from './styles/index.cssr'
 
 export interface ButtonGroupInjection {
@@ -29,7 +16,10 @@ export interface ButtonGroupInjection {
 }
 
 export const floatButtonGroupProps = {
-  ...(useTheme.props as ThemeProps<FloatButtonGroupTheme>),
+  ...(useTheme.props as ThemeProps<
+    FloatButtonGroupTheme,
+    FloatButtonGroupThemeOverrides
+  >),
   left: [Number, String] as PropType<string | number>,
   right: [Number, String] as PropType<string | number>,
   top: [Number, String] as PropType<string | number>,
@@ -92,7 +82,9 @@ export default defineComponent({
       : undefined
 
     return {
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       mergedClsPrefix: mergedClsPrefixRef,
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
@@ -109,7 +101,7 @@ export default defineComponent({
         style={cssVars as CSSProperties}
         role="group"
       >
-        {this.$slots}
+        {this.$slots.default?.()}
       </div>
     )
   }

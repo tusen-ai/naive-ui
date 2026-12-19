@@ -1,11 +1,9 @@
+import type { Ref } from 'vue'
+import type { NotificationReactive } from '../index'
 import { mount } from '@vue/test-utils'
 import { sleep } from 'seemly'
-import { defineComponent, h, nextTick, onMounted, type Ref, ref } from 'vue'
-import {
-  NNotificationProvider,
-  type NotificationReactive,
-  useNotification
-} from '../index'
+import { defineComponent, h, nextTick, onMounted, ref } from 'vue'
+import { NNotificationProvider, useNotification } from '../index'
 
 const Provider = defineComponent({
   render() {
@@ -40,7 +38,7 @@ describe('n-notification', () => {
   })
 
   it('can change content', async () => {
-    const changeContent = jest.fn((nRef: Ref) => {
+    const changeContent = vi.fn((nRef: Ref) => {
       nRef.value.content = 'change info'
     })
     const Test = defineComponent({
@@ -74,6 +72,42 @@ describe('n-notification', () => {
       document.querySelector('.n-notification-main__content')?.textContent
     ).toEqual('change info')
     wrapper.unmount()
+  })
+
+  it('should work with onClose', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const onClose = vi.fn()
+    const Test = defineComponent({
+      setup() {
+        const notification = useNotification()
+        notification.info({
+          title: 'info',
+          content: 'info',
+          onClose
+        })
+      },
+      render() {
+        return null
+      }
+    })
+    const wrapper = mount(() => (
+      <Provider>{{ default: () => <Test /> }}</Provider>
+    ))
+    await nextTick()
+    expect(
+      warnSpy.mock.calls.some(args =>
+        String(args[0]).includes(
+          'Invalid prop: type check failed for prop "onClose". Expected Function, got Array'
+        )
+      )
+    ).toBe(false)
+    document
+      .querySelector<HTMLElement>('.n-notification .n-base-close')
+      ?.click()
+    await nextTick()
+    expect(onClose).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+    warnSpy.mockRestore()
   })
 
   it('should work with duration', async () => {

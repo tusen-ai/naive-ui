@@ -1,67 +1,78 @@
 <markdown>
-# Apply partial rules
+# Apply partial validation
 
-During the validation, you may not want to validate all items. You can use the second parameter of `form.validate` to control which rules to be applied.
+During validation, use the second parameter of `form.validate` to select rules, field paths, or both. A path is matched exactly against the `path` of a form item.
 </markdown>
 
-<script lang="ts">
+<script lang="ts" setup>
 import type { FormInst } from 'naive-ui'
-import { defineComponent, ref } from 'vue'
+import { ref } from 'vue'
 
-export default defineComponent({
-  setup() {
-    const formInstRef = ref<FormInst | null>(null)
-    return {
-      clear() {
-        formInstRef.value?.restoreValidation()
-      },
-      validateAll() {
-        formInstRef.value?.validate((errors) => {
-          if (errors) {
-            console.error(errors)
-          }
-        })
-      },
-      validatePartial() {
-        formInstRef.value?.validate(
-          (errors) => {
-            if (errors) {
-              console.error(errors)
-            }
-          },
-          (rule) => {
-            return rule?.key === 'a'
-          }
-        )
-      },
-      formInstRef,
-      model: ref({
-        fieldA: '',
-        fieldB: ''
-      }),
-      rules: {
-        fieldA: {
-          key: 'a',
-          required: true,
-          min: 3,
-          message: 'Min length is 3'
-        },
-        fieldB: {
-          required: true,
-          min: 2,
-          message: 'Min length is 2'
-        }
-      }
-    }
-  }
+const formInstRef = ref<FormInst | null>(null)
+const model = ref({
+  fieldA: '',
+  fieldB: ''
 })
+
+const rules = {
+  fieldA: {
+    key: 'a',
+    required: true,
+    min: 3,
+    message: 'Min length is 3'
+  },
+  fieldB: {
+    required: true,
+    min: 2,
+    message: 'Min length is 2'
+  }
+}
+
+function clear() {
+  formInstRef.value?.restoreValidation()
+}
+
+function validateAll() {
+  formInstRef.value?.validate((errors) => {
+    if (errors) {
+      console.error(errors)
+    }
+  })
+}
+
+function validatePartialRules() {
+  formInstRef.value?.validate(
+    (errors) => {
+      if (errors) {
+        console.error(errors)
+      }
+    },
+    (rule) => {
+      return rule?.key === 'a'
+    }
+  )
+}
+
+function validatePartialFields() {
+  formInstRef.value?.validate(
+    (errors) => {
+      if (errors) {
+        console.error(errors)
+      }
+    },
+    ['fieldB']
+  )
+}
 </script>
 
 <template>
   <n-space vertical>
     <n-space>
-      <n-button @click="validatePartial">
-        Check first field
+      <n-button @click="validatePartialRules">
+        Check first field by rule key
+      </n-button>
+      <n-button @click="validatePartialFields">
+        Check second field by path
       </n-button>
       <n-button @click="validateAll">
         Check all fields

@@ -1,15 +1,9 @@
+import type { CSSProperties, PropType, Ref, SlotsType, VNode } from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
-import type { ResultTheme } from '../styles'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  type SlotsType,
-  type VNode
-} from 'vue'
+import type { ResultTheme, ResultThemeOverrides } from '../styles'
+import type { ResultSize } from './public-types'
+import { computed, defineComponent, h } from 'vue'
 import { NBaseIcon } from '../../_internal'
 import {
   ErrorIcon,
@@ -38,11 +32,8 @@ const iconRenderMap = {
 }
 
 export const resultProps = {
-  ...(useTheme.props as ThemeProps<ResultTheme>),
-  size: {
-    type: String as PropType<'small' | 'medium' | 'large' | 'huge'>,
-    default: 'medium'
-  },
+  ...(useTheme.props as ThemeProps<ResultTheme, ResultThemeOverrides>),
+  size: String as PropType<ResultSize>,
   status: {
     type: String as PropType<
       'info' | 'success' | 'warning' | 'error' | '404' | '403' | '500' | '418'
@@ -66,7 +57,13 @@ export default defineComponent({
   props: resultProps,
   slots: Object as SlotsType<ResultSlots>,
   setup(props) {
-    const { mergedClsPrefixRef, inlineThemeDisabled } = useConfig(props)
+    const { mergedClsPrefixRef, inlineThemeDisabled, mergedComponentPropsRef }
+      = useConfig(props)
+    const mergedSizeRef = computed(() => {
+      return (
+        props.size || mergedComponentPropsRef?.value?.Result?.size || 'medium'
+      )
+    })
     const themeRef = useTheme(
       'Result',
       '-result',
@@ -76,7 +73,8 @@ export default defineComponent({
       mergedClsPrefixRef
     )
     const cssVarsRef = computed(() => {
-      const { size, status } = props
+      const { status } = props
+      const size = mergedSizeRef.value
       const {
         common: { cubicBezierEaseInOut },
         self: {
@@ -106,7 +104,8 @@ export default defineComponent({
       ? useThemeClass(
           'result',
           computed(() => {
-            const { size, status } = props
+            const { status } = props
+            const size = mergedSizeRef.value
             let hash = ''
             if (size) {
               hash += size[0]
@@ -123,7 +122,9 @@ export default defineComponent({
 
     return {
       mergedClsPrefix: mergedClsPrefixRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -156,7 +157,9 @@ export default defineComponent({
           ) : null}
         </div>
         {$slots.default && (
-          <div class={`${mergedClsPrefix}-result-content`}>{$slots}</div>
+          <div class={`${mergedClsPrefix}-result-content`}>
+            {$slots.default()}
+          </div>
         )}
         {$slots.footer && (
           <div class={`${mergedClsPrefix}-result-footer`}>

@@ -1,13 +1,6 @@
+import type { CSSProperties, PropType, Ref, VNodeChild } from 'vue'
 import { getPadding } from 'seemly'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  inject,
-  type PropType,
-  type VNodeChild
-} from 'vue'
+import { computed, defineComponent, h, inject } from 'vue'
 import { NBaseClose, NBaseIcon } from '../../_internal'
 import {
   ErrorIcon,
@@ -154,7 +147,9 @@ export const Notification = defineComponent({
         props.onClose()
       },
       rtlEnabled: rtlEnabledRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }

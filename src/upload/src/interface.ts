@@ -14,10 +14,10 @@ import { createInjectionKey } from '../../_utils'
 
 export type ShouldUseThumbnailUrl = (file: UploadSettledFileInfo) => boolean
 
-export type FuncOrRecordOrUndef<T = string> =
-  | Record<string, T>
-  | (({ file }: { file: UploadSettledFileInfo }) => Record<string, T>)
-  | undefined
+export type FuncOrRecordOrUndef<T = string>
+  = | Record<string, T>
+    | (({ file }: { file: UploadSettledFileInfo }) => Record<string, T>)
+    | undefined
 
 export interface UploadInternalInst {
   doChange: DoChange
@@ -51,8 +51,10 @@ export interface UploadInjection {
   mergedFileListRef: Ref<UploadSettledFileInfo[]>
   onRemoveRef: Ref<UploadOnRemove | undefined>
   onDownloadRef: Ref<UploadOnDownload | undefined>
+  customDownloadRef: Ref<UploadOnDownload | undefined>
   xhrMap: Map<string, XMLHttpRequest>
   showPreviewButtonRef: Ref<boolean>
+  alwaysShowActionsRef: Ref<boolean>
   onPreviewRef: Ref<OnPreview | undefined>
   listTypeRef: Ref<ListType>
   dragOverRef: Ref<boolean>
@@ -71,7 +73,7 @@ export interface UploadInjection {
   triggerStyleRef: Ref<CSSProperties | string | undefined>
   doChange: DoChange
   onRender: undefined | (() => void)
-  submit: (fileId?: string) => void
+  submit: (options?: { fileId?: string, retry?: boolean }) => void
   onRetryRef: Ref<undefined | OnRetry>
   shouldUseThumbnailUrlRef: Ref<ShouldUseThumbnailUrl>
   getFileThumbnailUrlResolver: (

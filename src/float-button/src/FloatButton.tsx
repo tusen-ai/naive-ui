@@ -1,37 +1,38 @@
+import type { CSSProperties, PropType, Ref, SlotsType, VNode } from 'vue'
+import type { ThemeProps } from '../../_mixins'
+import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
+import type { FloatButtonTheme, FloatButtonThemeOverrides } from '../styles'
 import { off, on } from 'evtd'
 import { useMergedState } from 'vooks'
 import {
   computed,
-  type CSSProperties,
   defineComponent,
   h,
   inject,
   onBeforeUnmount,
   onMounted,
-  type PropType,
   ref,
-  type SlotsType,
-  toRef,
-  type VNode
+  toRef
 } from 'vue'
 import { NBaseIcon } from '../../_internal'
 import { CloseIcon } from '../../_internal/icons'
-import { type ThemeProps, useTheme, useThemeClass } from '../../_mixins'
+import { useTheme, useThemeClass } from '../../_mixins'
 import useConfig from '../../_mixins/use-config'
 import {
   call,
-  type ExtractPublicPropTypes,
   formatLength,
-  type MaybeArray,
   resolveSlot,
   resolveWrappedSlot
 } from '../../_utils'
 import { floatButtonGroupInjectionKey } from '../../float-button-group/src/FloatButtonGroup'
-import { floatButtonLight, type FloatButtonTheme } from '../styles'
+import { floatButtonLight } from '../styles'
 import style from './styles/index.cssr'
 
 export const floatButtonProps = {
-  ...(useTheme.props as ThemeProps<FloatButtonTheme>),
+  ...(useTheme.props as ThemeProps<
+    FloatButtonTheme,
+    FloatButtonThemeOverrides
+  >),
   width: { type: [Number, String] as PropType<string | number>, default: 40 },
   height: { type: [Number, String] as PropType<string | number>, default: 40 },
   left: [Number, String] as PropType<string | number>,
@@ -210,7 +211,9 @@ export default defineComponent({
     return {
       inlineStyle,
       selfElRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       mergedClsPrefix: mergedClsPrefixRef,
       mergedShape: mergedShapeRef,
       mergedShowMenu: mergedShowMenuRef,

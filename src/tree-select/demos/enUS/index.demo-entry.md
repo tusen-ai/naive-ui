@@ -10,6 +10,7 @@ custom-field.vue
 multiple.vue
 checkbox.vue
 check-strategy.vue
+show-line.vue
 filterable.vue
 action.vue
 async.vue
@@ -38,6 +39,7 @@ debug.vue
 | disabled | `boolean` | `false` | Disabled state. |  |
 | ellipsis-tag-popover-props | `PopoverProps` | `undefined` | `popover` props of the preview ellipsis tag. | 2.37.0 |
 | expanded-keys | `Array<string \| number>` | `undefined` | Collection of expanded keys. |  |
+| indent | `number` | `24` | Indent of per level of the tree. | 2.41.1 |
 | indeterminate-keys | `Array<string \| number>` | `undefined` | Indeterminate keys of the tree. |  |
 | filterable | `boolean` | `false` | Whether to show a filter. |  |
 | filter | `(pattern: string, option: TreeSelectOption) => boolean` | - | Filter function. |  |
@@ -60,6 +62,7 @@ debug.vue
 | render-switcher-icon | `() => VNodeChild` | `undefined` | Render function of option switcher icon. | 2.30.7 |
 | render-tag | `(props: { option: TreeSelectOption, handleClose: () => void }) => VNodeChild` | `undefined` | Render function for each option tag. | 2.30.7 |
 | separator | `string` | `' / '` | Option value separator. |  |
+| show-line | `boolean` | `false` | Whether to display tree connecting lines. | 2.44.0 |
 | show-path | `boolean` | `false` | Whether to also show the hierarchy of selected nodes in the label. |  |
 | size | `'small' \| 'medium' \| 'large'` | `'medium'` | Component size. |  |
 | status | `'success' \| 'warning' \| 'error'` | `undefined` | Validation status. | 2.27.0 |

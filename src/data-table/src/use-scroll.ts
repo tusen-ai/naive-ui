@@ -1,3 +1,4 @@
+import type { ComputedRef, Ref } from 'vue'
 import type {
   ColumnKey,
   DataTableSetupProps,
@@ -5,22 +6,46 @@ import type {
   TableColumn
 } from './interface'
 import { beforeNextFrameOnce } from 'seemly'
-import { computed, type ComputedRef, type Ref, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { formatLength } from '../../_utils'
 import { getColKey, getNumberColWidth } from './utils'
+
+type ScrollSyncSource = 'head' | 'body' | 'layout'
 
 export function useScroll(
   props: DataTableSetupProps,
   {
     mainTableInstRef,
     mergedCurrentPageRef,
-    bodyWidthRef
+    bodyWidthRef,
+    maxHeightRef,
+    mergedTableLayoutRef,
+    mergedEmptyRef
   }: {
+    maxHeightRef: Ref<string | number | undefined>
     bodyWidthRef: Ref<null | number>
     mainTableInstRef: Ref<MainTableRef | null>
     mergedCurrentPageRef: ComputedRef<number>
+    mergedTableLayoutRef: Ref<'auto' | 'fixed'>
+    mergedEmptyRef: ComputedRef<boolean>
   }
 ) {
+  const explicitlyScrollableRef = computed(
+    () =>
+      props.scrollX !== undefined
+      || maxHeightRef.value !== undefined
+      || props.flexHeight
+  )
+  const xScrollableRef = computed(() => {
+    // For a basic table with auto layout whose content may overflow we will
+    // make it scrollable, which differs from browser's native behavior.
+    // For native behavior, see
+    // https://developer.mozilla.org/en-US/docs/Web/CSS/table-layout
+    const isBasicAutoLayout
+      = !explicitlyScrollableRef.value && mergedTableLayoutRef.value === 'auto'
+    return props.scrollX !== undefined || isBasicAutoLayout
+  })
+
   let lastScrollLeft = 0
   const scrollPartRef = ref<'head' | 'body' | undefined>()
   const leftActiveFixedColKeyRef = ref<ColumnKey | null>(null)
@@ -188,7 +213,7 @@ export function useScroll(
   }
   function handleTableHeaderScroll(): void {
     if (scrollPartRef.value !== 'body') {
-      beforeNextFrameOnce(syncScrollState)
+      beforeNextFrameOnce(syncScrollState, 'head')
     }
     else {
       scrollPartRef.value = undefined
@@ -197,40 +222,59 @@ export function useScroll(
   function handleTableBodyScroll(e: Event): void {
     props.onScroll?.(e)
     if (scrollPartRef.value !== 'head') {
-      beforeNextFrameOnce(syncScrollState)
+      beforeNextFrameOnce(syncScrollState, 'body')
     }
     else {
       scrollPartRef.value = undefined
     }
   }
-  function syncScrollState(): void {
+  function syncScrollState(source: ScrollSyncSource): void {
     // We can't simply use props.scrollX to determine whether the table has
     // need to be sync since user may set column width for each column.
     // Just let it be, the scroll listener won't be triggered for a basic table.
     const { header, body } = getScrollElements()
     if (!body)
       return
+    if (source === 'layout') {
+      // Body may remount (e.g. virtual list is disabled when empty) or shrink.
+      // Keep the stored x-scroll instead of treating the new body's 0 as user
+      // input, which would reset the discrete header.
+      if (header) {
+        header.scrollLeft = lastScrollLeft
+      }
+      body.scrollLeft = lastScrollLeft
+    }
+    else if (header) {
+      if (source === 'head') {
+        lastScrollLeft = header.scrollLeft
+        body.scrollLeft = lastScrollLeft
+        scrollPartRef.value = 'head'
+      }
+      else if (source === 'body') {
+        lastScrollLeft = body.scrollLeft
+        header.scrollLeft = lastScrollLeft
+        scrollPartRef.value = 'body'
+      }
+      else {
+        // we need to deal with overscroll
+        const directionHead = lastScrollLeft - header.scrollLeft
+        scrollPartRef.value = directionHead !== 0 ? 'head' : 'body'
+        if (scrollPartRef.value === 'head') {
+          lastScrollLeft = header.scrollLeft
+          body.scrollLeft = lastScrollLeft
+        }
+        else {
+          lastScrollLeft = body.scrollLeft
+          header.scrollLeft = lastScrollLeft
+        }
+      }
+    }
+    else if (source !== 'head') {
+      lastScrollLeft = body.scrollLeft
+    }
     const { value: tableWidth } = bodyWidthRef
     if (tableWidth === null)
       return
-    if (props.maxHeight || props.flexHeight) {
-      if (!header)
-        return
-      // we need to deal with overscroll
-      const directionHead = lastScrollLeft - header.scrollLeft
-      scrollPartRef.value = directionHead !== 0 ? 'head' : 'body'
-      if (scrollPartRef.value === 'head') {
-        lastScrollLeft = header.scrollLeft
-        body.scrollLeft = lastScrollLeft
-      }
-      else {
-        lastScrollLeft = body.scrollLeft
-        header.scrollLeft = lastScrollLeft
-      }
-    }
-    else {
-      lastScrollLeft = body.scrollLeft
-    }
     deriveActiveLeftFixedColumn()
     deriveActiveLeftFixedChildrenColumns()
     deriveActiveRightFixedColumn()
@@ -241,10 +285,16 @@ export function useScroll(
     if (!header)
       return
     header.scrollLeft = left
-    syncScrollState()
+    lastScrollLeft = left
+    syncScrollState('head')
   }
   watch(mergedCurrentPageRef, () => {
     scrollMainTableBodyToTop()
+  })
+  watch([() => props.virtualScroll, mergedEmptyRef], () => {
+    void nextTick(() => {
+      syncScrollState('layout')
+    })
   })
   return {
     styleScrollXRef,
@@ -259,6 +309,8 @@ export function useScroll(
     syncScrollState,
     handleTableBodyScroll,
     handleTableHeaderScroll,
-    setHeaderScrollLeft
+    setHeaderScrollLeft,
+    explicitlyScrollableRef,
+    xScrollableRef
   }
 }

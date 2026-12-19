@@ -1,5 +1,14 @@
+import type {
+  CSSProperties,
+  ExtractPropTypes,
+  PropType,
+  Ref,
+  SlotsType,
+  VNode
+} from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
+import type { CollapseTheme, CollapseThemeOverrides } from '../styles'
 import type {
   CollapseArrowSlotProps,
   CollapseItemHeaderExtraSlotProps,
@@ -11,27 +20,15 @@ import type {
   OnUpdateExpandedNamesImpl
 } from './interface'
 import { useMergedState } from 'vooks'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  type ExtractPropTypes,
-  h,
-  type PropType,
-  provide,
-  type Ref,
-  ref,
-  type SlotsType,
-  type VNode
-} from 'vue'
+import { computed, defineComponent, h, provide, ref } from 'vue'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
 import { useRtl } from '../../_mixins/use-rtl'
 import { call, createInjectionKey, warn } from '../../_utils'
-import { collapseLight, type CollapseTheme } from '../styles'
+import { collapseLight } from '../styles'
 import style from './styles/index.cssr'
 
 export const collapseProps = {
-  ...(useTheme.props as ThemeProps<CollapseTheme>),
+  ...(useTheme.props as ThemeProps<CollapseTheme, CollapseThemeOverrides>),
   defaultExpandedNames: {
     type: [Array, String] as PropType<
       string | number | Array<string | number> | null
@@ -45,10 +42,7 @@ export const collapseProps = {
     type: String as PropType<'left' | 'right'>,
     default: 'left'
   },
-  accordion: {
-    type: Boolean,
-    default: false
-  },
+  accordion: Boolean,
   displayDirective: {
     type: String as PropType<'if' | 'show'>,
     default: 'if'
@@ -245,7 +239,9 @@ export default defineComponent({
       rtlEnabled: rtlEnabledRef,
       mergedTheme: themeRef,
       mergedClsPrefix: mergedClsPrefixRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -261,7 +257,7 @@ export default defineComponent({
         ]}
         style={this.cssVars as CSSProperties}
       >
-        {this.$slots}
+        {this.$slots.default?.()}
       </div>
     )
   }

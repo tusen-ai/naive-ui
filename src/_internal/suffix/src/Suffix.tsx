@@ -1,4 +1,5 @@
-import { defineComponent, h, type PropType } from 'vue'
+import type { PropType } from 'vue'
+import { defineComponent, h } from 'vue'
 import { resolveSlot } from '../../../_utils/vue'
 import NBaseClear from '../../clear'
 import { NBaseIcon } from '../../icon'
@@ -20,10 +21,7 @@ export default defineComponent({
       type: Boolean,
       default: undefined
     },
-    loading: {
-      type: Boolean,
-      default: false
-    },
+    loading: Boolean,
     onClear: Function as PropType<(e: MouseEvent) => void>
   },
   setup(props, { slots }) {

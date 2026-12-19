@@ -1,15 +1,11 @@
-import { HappyOutline } from '@vicons/ionicons5'
+import type { MenuDividerOption, MenuGroupOption, MenuOption } from '../index'
 /* eslint-disable unused-imports/no-unused-vars */
+import { HappyOutline } from '@vicons/ionicons5'
 import { mount } from '@vue/test-utils'
 import { sleep } from 'seemly'
 import { Comment, h } from 'vue'
 import { NIcon } from '../../icon'
-import {
-  type MenuDividerOption,
-  type MenuGroupOption,
-  type MenuOption,
-  NMenu
-} from '../index'
+import { NMenu } from '../index'
 
 describe('n-menu', () => {
   it('should work with import on demand', () => {
@@ -443,6 +439,39 @@ describe('n-menu', () => {
       }
     })
     expect(wrapper.findAll('.n-menu-item-content').length).toBe(2)
+    wrapper.unmount()
+  })
+
+  it('should center collapsed item icons when options contain a group', () => {
+    const options = [
+      {
+        label: 'fantasy',
+        key: 'fantasy'
+      },
+      {
+        type: 'group',
+        label: 'song-group',
+        key: 'group',
+        children: [
+          {
+            label: 'mojito',
+            key: 'mojito'
+          }
+        ]
+      }
+    ]
+    const wrapper = mount(NMenu, {
+      props: {
+        options,
+        collapsed: true,
+        renderIcon: () => h(NIcon, null, { default: () => h(HappyOutline) })
+      }
+    })
+    const contents = wrapper.findAll('.n-menu-item-content')
+    // [0] is the root item, [1] is the item nested inside the group
+    const rootPaddingLeft = (contents[0].element as HTMLElement).style.paddingLeft
+    const groupItemPaddingLeft = (contents[1].element as HTMLElement).style.paddingLeft
+    expect(groupItemPaddingLeft).toEqual(rootPaddingLeft)
     wrapper.unmount()
   })
 

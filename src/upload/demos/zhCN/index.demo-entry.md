@@ -16,8 +16,10 @@ before-upload.vue
 image-style.vue
 image-card-style.vue
 custom-request.vue
+custom-download.vue
 abstract.vue
 debug.vue
+rtl-debug.vue
 ```
 
 ## API
@@ -29,8 +31,10 @@ debug.vue
 | abstract | `boolean` | `false` | 是否不存在 DOM 包裹，不支持 `image-card` 类型的 Upload |  |
 | accept | `string` | `undefined` | 接受的文件类型，参考 <n-a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#accept" target="_blank">accept</n-a> |  |
 | action | `string` | `undefined` | 请求提交的地址 |  |
+| always-show-actions | `boolean` | `false` | 是否始终展示文件项的操作按钮（删除、下载、重试、预览），关闭时仅在悬停文件项时展示 | 2.45.0 |
 | create-thumbnail-url | `(file: File \| null, fileInfo: UploadSettledFileInfo) => (Promise<string> \| string \| undefined)` | `undefined` | 自定义文件缩略图，如果返回了 `undefined`，会使用默认的缩略图展示逻辑 | `fileInfo` 2.34.0 |
 | custom-request | `(options: UploadCustomRequestOptions) => void` | `undefined` | 自定义上传方法，类型参考 <n-a href="#UploadCustomRequestOptions-Type">UploadCustomRequestOptions</n-a> |  |
+| custom-download | `(file: FileInfo) => void` | `undefined` | 自定义下载方法 | 2.41.1 |
 | data | `Object \| ({ file: UploadFileInfo }) => Object` | `undefined` | 提交表单需要附加的数据 |  |
 | default-file-list | `Array<UploadFileInfo>` | `[]` | 非受控状态下默认的文件列表 |  |
 | default-upload | `boolean` | `true` | 选择文件时候是否默认上传 |  |
@@ -118,7 +122,7 @@ interface UploadCustomRequestOptions {
 | --- | --- | --- | --- |
 | clear | `() => void` | 清空上传列表 | 2.24.2 |
 | openOpenFileDialog | `() => void` | 打开文件选择对话框 |  |
-| submit | `(fileId?: string)` | 提交当前所有处于 pending 状态的文件 |  |
+| submit | `(options?: { fileId?: string, retry?: boolean })` | 提交当前所有处于 pending 状态的文件 | `retry`: `2.44.0` |
 
 ### Upload Slots
 
@@ -137,3 +141,7 @@ interface UploadCustomRequestOptions {
 | 名称 | 参数 | 说明 |
 | --- | --- | --- |
 | default | `(options: { handleClick: () => void, handleDragOver: (e: DragEvent) => void, handleDragEnter: (e: DragEvent) => void, handleDragLeave: (e: DragEvent) => void, handleDrop: (e: DragEvent) => void})` | `handleClick` 为点击上传函数，`handleDrop` 为拖拽上传函数，`handleDragEnter`、`handleDragOver` 和 `handleDragLeave` 为拖拽事件函数 |
+
+### 其他
+
+1. `uploadDownload`，类型为 `(url: string, name: string | undefined): void`，你可以直接从 naive-ui import 此函数

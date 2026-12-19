@@ -1,20 +1,21 @@
+import type { CSSProperties, PropType, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
-import type { CheckboxTheme } from '../styles'
+import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
+import type { CheckboxTheme, CheckboxThemeOverrides } from '../styles'
 import type {
   CheckboxInst,
   OnUpdateChecked,
   OnUpdateCheckedImpl
 } from './interface'
+import type { CheckboxSize } from './public-types'
 import { on } from 'evtd'
 import { createId } from 'seemly'
 import { useMemo, useMergedState } from 'vooks'
 import {
   computed,
-  type CSSProperties,
   defineComponent,
   h,
   inject,
-  type PropType,
   ref,
   toRef,
   watchEffect
@@ -22,14 +23,7 @@ import {
 import { NIconSwitchTransition } from '../../_internal'
 import { useConfig, useFormItem, useTheme, useThemeClass } from '../../_mixins'
 import { useRtl } from '../../_mixins/use-rtl'
-import {
-  call,
-  createKey,
-  type ExtractPublicPropTypes,
-  type MaybeArray,
-  resolveWrappedSlot,
-  warnOnce
-} from '../../_utils'
+import { call, createKey, resolveWrappedSlot, warnOnce } from '../../_utils'
 import { checkboxLight } from '../styles'
 import { checkboxGroupInjectionKey } from './CheckboxGroup'
 import renderCheckMark from './CheckMark'
@@ -37,8 +31,8 @@ import renderLineMark from './LineMark'
 import style from './styles/index.cssr'
 
 export const checkboxProps = {
-  ...(useTheme.props as ThemeProps<CheckboxTheme>),
-  size: String as PropType<'small' | 'medium' | 'large'>,
+  ...(useTheme.props as ThemeProps<CheckboxTheme, CheckboxThemeOverrides>),
+  size: String as PropType<CheckboxSize>,
   checked: {
     type: [Boolean, String, Number] as PropType<
       boolean | string | number | undefined
@@ -96,8 +90,12 @@ export default defineComponent({
     }
     const NCheckboxGroup = inject(checkboxGroupInjectionKey, null)
     const selfRef = ref<HTMLDivElement | null>(null)
-    const { mergedClsPrefixRef, inlineThemeDisabled, mergedRtlRef }
-      = useConfig(props)
+    const {
+      mergedClsPrefixRef,
+      inlineThemeDisabled,
+      mergedRtlRef,
+      mergedComponentPropsRef
+    } = useConfig(props)
     const uncontrolledCheckedRef = ref(props.defaultChecked)
     const controlledCheckedRef = toRef(props, 'checked')
     const mergedCheckedRef = useMergedState(
@@ -132,6 +130,9 @@ export default defineComponent({
           if (mergedSize !== undefined)
             return mergedSize.value
         }
+        const configSize = mergedComponentPropsRef?.value?.Checkbox?.size
+        if (configSize)
+          return configSize
         return 'medium'
       },
       mergedDisabled(NFormItem) {
@@ -312,7 +313,9 @@ export default defineComponent({
       handleClick,
       handleKeyUp,
       handleKeyDown,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     })

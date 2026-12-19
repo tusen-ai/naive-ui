@@ -1,18 +1,11 @@
+import type { CSSProperties, PropType, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
-import type { RateTheme } from '../styles'
+import type { RateTheme, RateThemeOverrides } from '../styles'
 import type { RateOnUpdateValue, RateOnUpdateValueImpl } from './interface'
+import type { RateSize } from './public-types'
 import { useMergedState } from 'vooks'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  ref,
-  renderList,
-  toRef
-} from 'vue'
+import { computed, defineComponent, h, ref, renderList, toRef } from 'vue'
 import { NBaseIcon } from '../../_internal'
 import { useConfig, useFormItem, useTheme, useThemeClass } from '../../_mixins'
 import { call, color2Class, createKey } from '../../_utils'
@@ -21,7 +14,7 @@ import renderStarIcon from './StarIcon'
 import style from './styles/index.cssr'
 
 export const rateProps = {
-  ...(useTheme.props as ThemeProps<RateTheme>),
+  ...(useTheme.props as ThemeProps<RateTheme, RateThemeOverrides>),
   allowHalf: Boolean,
   count: {
     type: Number,
@@ -33,17 +26,20 @@ export const rateProps = {
     default: null
   },
   readonly: Boolean,
-  size: {
-    type: [String, Number] as PropType<number | 'small' | 'medium' | 'large'>,
-    default: 'medium'
-  },
+  size: [String, Number] as PropType<RateSize>,
   clearable: Boolean,
   color: String,
   onClear: Function as PropType<() => void>,
   'onUpdate:value': [Function, Array] as PropType<
     MaybeArray<RateOnUpdateValue>
   >,
-  onUpdateValue: [Function, Array] as PropType<MaybeArray<RateOnUpdateValue>>
+  onUpdateValue: [Function, Array] as PropType<MaybeArray<RateOnUpdateValue>>,
+  'onUpdate:hoverValue': [Function, Array] as PropType<
+    MaybeArray<RateOnUpdateValue>
+  >,
+  onUpdateHoverValue: [Function, Array] as PropType<
+    MaybeArray<RateOnUpdateValue>
+  >
 } as const
 
 export type RateProps = ExtractPublicPropTypes<typeof rateProps>
@@ -52,7 +48,8 @@ export default defineComponent({
   name: 'Rate',
   props: rateProps,
   setup(props) {
-    const { mergedClsPrefixRef, inlineThemeDisabled } = useConfig(props)
+    const { mergedClsPrefixRef, inlineThemeDisabled, mergedComponentPropsRef }
+      = useConfig(props)
     const themeRef = useTheme(
       'Rate',
       '-rate',
@@ -64,7 +61,19 @@ export default defineComponent({
     const controlledValueRef = toRef(props, 'value')
     const uncontrolledValueRef = ref(props.defaultValue)
     const hoverIndexRef = ref<number | null>(null)
-    const formItem = useFormItem(props)
+    const formItem = useFormItem<RateSize>(props, {
+      mergedSize(NFormItem) {
+        if (props.size !== undefined)
+          return props.size
+        if (NFormItem) {
+          return NFormItem.mergedSize.value as RateSize
+        }
+        const configSize = mergedComponentPropsRef?.value?.Rate?.size
+        if (configSize !== undefined)
+          return configSize
+        return 'medium'
+      }
+    })
     const mergedValue = useMergedState(controlledValueRef, uncontrolledValueRef)
     function doUpdateValue(value: number | null): void {
       const { 'onUpdate:value': _onUpdateValue, onUpdateValue } = props
@@ -96,13 +105,26 @@ export default defineComponent({
       }
     }
     let cleared = false
+    function updateHoverIndex(value: number | null): void {
+      if (hoverIndexRef.value === value)
+        return
+      hoverIndexRef.value = value
+      const { 'onUpdate:hoverValue': _onUpdateHoverValue, onUpdateHoverValue }
+        = props
+      if (_onUpdateHoverValue) {
+        call(_onUpdateHoverValue as RateOnUpdateValueImpl, value)
+      }
+      if (onUpdateHoverValue) {
+        call(onUpdateHoverValue as RateOnUpdateValueImpl, value)
+      }
+    }
     function handleMouseMove(index: number, e: MouseEvent): void {
       if (cleared)
         return
-      hoverIndexRef.value = getDerivedValue(index, e)
+      updateHoverIndex(getDerivedValue(index, e))
     }
     function handleMouseLeave(): void {
-      hoverIndexRef.value = null
+      updateHoverIndex(null)
     }
     function handleClick(index: number, e: MouseEvent): void {
       const { clearable } = props
@@ -110,7 +132,7 @@ export default defineComponent({
       if (clearable && derivedValue === mergedValue.value) {
         cleared = true
         props.onClear?.()
-        hoverIndexRef.value = null
+        updateHoverIndex(null)
         doUpdateValue(null)
       }
       else {
@@ -120,8 +142,10 @@ export default defineComponent({
     function handleMouseEnterSomeStar(): void {
       cleared = false
     }
+    const { mergedSizeRef: _mergedSizeRef } = formItem
+
     const mergedSizeRef = computed(() => {
-      const { size } = props
+      const size = _mergedSizeRef.value
       const { self } = themeRef.value
       if (typeof size === 'number') {
         return `${size}px`
@@ -172,7 +196,9 @@ export default defineComponent({
       handleClick,
       handleMouseLeave,
       handleMouseEnterSomeStar,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }

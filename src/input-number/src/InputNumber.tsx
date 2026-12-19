@@ -1,7 +1,9 @@
+import type { InputHTMLAttributes, PropType, SlotsType, VNode } from 'vue'
 import type { ThemeProps } from '../../_mixins'
-import type { FormValidationStatus } from '../../form/src/interface'
+import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
+import type { FormValidationStatus } from '../../form/src/public-types'
 import type { InputInst } from '../../input'
-import type { InputNumberTheme } from '../styles'
+import type { InputNumberTheme, InputNumberThemeOverrides } from '../styles'
 import type { InputNumberInst, OnUpdateValue, Size } from './interface'
 import { on } from 'evtd'
 import { rgba } from 'seemly'
@@ -10,13 +12,9 @@ import {
   computed,
   defineComponent,
   h,
-  type InputHTMLAttributes,
   nextTick,
-  type PropType,
   ref,
-  type SlotsType,
   toRef,
-  type VNode,
   watch,
   watchEffect
 } from 'vue'
@@ -24,14 +22,7 @@ import { NBaseIcon } from '../../_internal'
 import { AddIcon, RemoveIcon } from '../../_internal/icons'
 import { useConfig, useFormItem, useLocale, useTheme } from '../../_mixins'
 import { useRtl } from '../../_mixins/use-rtl'
-import {
-  call,
-  type ExtractPublicPropTypes,
-  type MaybeArray,
-  resolveSlot,
-  resolveWrappedSlot,
-  warnOnce
-} from '../../_utils'
+import { call, resolveSlot, resolveWrappedSlot, warnOnce } from '../../_utils'
 import { NxButton } from '../../button'
 import { NInput } from '../../input'
 import { inputNumberLight } from '../styles'
@@ -42,7 +33,10 @@ const HOLDING_CHANGE_THRESHOLD = 800
 const HOLDING_CHANGE_INTERVAL = 100
 
 export const inputNumberProps = {
-  ...(useTheme.props as ThemeProps<InputNumberTheme>),
+  ...(useTheme.props as ThemeProps<
+    InputNumberTheme,
+    InputNumberThemeOverrides
+  >),
   autofocus: Boolean,
   loading: {
     type: Boolean,
@@ -133,8 +127,12 @@ export default defineComponent({
         }
       })
     }
-    const { mergedBorderedRef, mergedClsPrefixRef, mergedRtlRef }
-      = useConfig(props)
+    const {
+      mergedBorderedRef,
+      mergedClsPrefixRef,
+      mergedRtlRef,
+      mergedComponentPropsRef
+    } = useConfig(props)
     const themeRef = useTheme(
       'InputNumber',
       '-input-number',
@@ -144,7 +142,20 @@ export default defineComponent({
       mergedClsPrefixRef
     )
     const { localeRef } = useLocale('InputNumber')
-    const formItem = useFormItem(props)
+    const formItem = useFormItem(props, {
+      mergedSize: (NFormItem) => {
+        const { size } = props
+        if (size)
+          return size
+        const { mergedSize: formItemSize } = NFormItem || {}
+        if (formItemSize?.value)
+          return formItemSize.value as Size
+        const configSize = mergedComponentPropsRef?.value?.InputNumber?.size
+        if (configSize)
+          return configSize
+        return 'medium'
+      }
+    })
     const { mergedSizeRef, mergedDisabledRef, mergedStatusRef } = formItem
     // dom ref
     const inputInstRef = ref<InputInst | null>(null)
@@ -610,9 +621,10 @@ export default defineComponent({
     return {
       ...exposedMethods,
       rtlEnabled: rtlEnabledRef,
-      inputInstRef,
-      minusButtonInstRef,
-      addButtonInstRef,
+      // reduce dts: string ref only, type unused in render
+      inputInstRef: inputInstRef as unknown,
+      minusButtonInstRef: minusButtonInstRef as unknown,
+      addButtonInstRef: addButtonInstRef as unknown,
       mergedClsPrefix: mergedClsPrefixRef,
       mergedBordered: mergedBorderedRef,
       uncontrolledValue: uncontrolledValueRef,

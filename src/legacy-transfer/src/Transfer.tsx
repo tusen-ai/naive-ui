@@ -1,35 +1,22 @@
+import type { CSSProperties, PropType, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
-import type { LegacyTransferTheme } from '../styles'
+import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
+import type {
+  LegacyTransferTheme,
+  LegacyTransferThemeOverrides
+} from '../styles'
+import type { Filter, OnUpdateValue, Option, OptionValue } from './interface'
 import { depx } from 'seemly'
 import { useIsMounted } from 'vooks'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  provide,
-  watchEffect
-} from 'vue'
+import { computed, defineComponent, h, provide, watchEffect } from 'vue'
 import { NBaseIcon } from '../../_internal'
 import { ChevronLeftIcon, ChevronRightIcon } from '../../_internal/icons'
 import { useConfig, useFormItem, useLocale, useTheme } from '../../_mixins'
-import {
-  call,
-  type ExtractPublicPropTypes,
-  type MaybeArray,
-  warnOnce
-} from '../../_utils'
+import { call, warnOnce } from '../../_utils'
 import { createKey } from '../../_utils/cssr'
 import { NButton } from '../../button'
 import { legacyTransferLight } from '../styles'
-import {
-  type Filter,
-  type OnUpdateValue,
-  type Option,
-  type OptionValue,
-  transferInjectionKey
-} from './interface'
+import { transferInjectionKey } from './interface'
 import style from './styles/index.cssr'
 import NTransferFilter from './TransferFilter'
 import NTransferHeader from './TransferHeader'
@@ -37,7 +24,10 @@ import NTransferList from './TransferList'
 import { useTransferData } from './use-transfer-data'
 
 export const transferProps = {
-  ...(useTheme.props as ThemeProps<LegacyTransferTheme>),
+  ...(useTheme.props as ThemeProps<
+    LegacyTransferTheme,
+    LegacyTransferThemeOverrides
+  >),
   value: Array as PropType<OptionValue[] | null>,
   defaultValue: {
     type: Array as PropType<OptionValue[] | null>,
@@ -303,7 +293,7 @@ export default defineComponent({
           '--n-icon-color': iconColor,
           '--n-icon-color-disabled': iconColorDisabled
         }
-      })
+      }) as Ref<CSSProperties>
     }
   },
   render() {

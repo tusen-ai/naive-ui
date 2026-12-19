@@ -2,34 +2,19 @@
 # Scroll to
 </markdown>
 
-<script lang="ts">
+<script lang="ts" setup>
 import type { AnchorInst } from 'naive-ui'
-import { defineComponent, ref } from 'vue'
+import { ref } from 'vue'
 
-export default defineComponent({
-  setup() {
-    const anchorRef = ref<AnchorInst | null>(null)
-    const scrollTo = (href: string) => {
-      anchorRef.value?.scrollTo(href)
-    }
-    return {
-      anchorRef,
-      scrollTo
-    }
-  }
-})
+const anchorRef = ref<AnchorInst | null>(null)
+function scrollTo(href: string) {
+  anchorRef.value?.scrollTo(href)
+}
 </script>
 
 <template>
   <div style="height: 200px; padding-left: 200px">
-    <n-anchor
-      ref="anchorRef"
-      affix
-      :trigger-top="24"
-      :top="88"
-      :bound="24"
-      style="z-index: 1"
-    >
+    <n-anchor ref="anchorRef" :bound="24" style="z-index: 1">
       <n-anchor-link title="Demos" href="#Demos">
         <n-anchor-link title="Basic" href="#basic.vue" />
         <n-anchor-link title="Ignore-Gap" href="#ignore-gap.vue" />

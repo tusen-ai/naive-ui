@@ -1,15 +1,17 @@
+import type { CSSProperties, Ref } from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes } from '../../_utils'
-import { computed, type CSSProperties, defineComponent, h } from 'vue'
+import type { RadioTheme, RadioThemeOverrides } from '../styles'
+import { computed, defineComponent, h } from 'vue'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
 import { useRtl } from '../../_mixins/use-rtl'
 import { createKey, resolveWrappedSlot } from '../../_utils'
-import { radioLight, type RadioTheme } from '../styles'
+import { radioLight } from '../styles'
 import style from './styles/radio.cssr'
 import { radioBaseProps, setup } from './use-radio'
 
 export const radioProps = {
-  ...(useTheme.props as ThemeProps<RadioTheme>),
+  ...(useTheme.props as ThemeProps<RadioTheme, RadioThemeOverrides>),
   ...radioBaseProps
 } as const
 
@@ -88,7 +90,9 @@ export default defineComponent({
       : undefined
     return Object.assign(radio, {
       rtlEnabled: rtlEnabledRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     })
@@ -108,18 +112,6 @@ export default defineComponent({
         ]}
         style={this.cssVars as CSSProperties}
       >
-        <input
-          ref="inputRef"
-          type="radio"
-          class={`${mergedClsPrefix}-radio-input`}
-          value={this.value}
-          name={this.mergedName}
-          checked={this.renderSafeChecked}
-          disabled={this.mergedDisabled}
-          onChange={this.handleRadioInputChange}
-          onFocus={this.handleRadioInputFocus}
-          onBlur={this.handleRadioInputBlur}
-        />
         <div class={`${mergedClsPrefix}-radio__dot-wrapper`}>
           &nbsp;
           <div
@@ -127,6 +119,18 @@ export default defineComponent({
               `${mergedClsPrefix}-radio__dot`,
               this.renderSafeChecked && `${mergedClsPrefix}-radio__dot--checked`
             ]}
+          />
+          <input
+            ref="inputRef"
+            type="radio"
+            class={`${mergedClsPrefix}-radio-input`}
+            value={this.value}
+            name={this.mergedName}
+            checked={this.renderSafeChecked}
+            disabled={this.mergedDisabled}
+            onChange={this.handleRadioInputChange}
+            onFocus={this.handleRadioInputFocus}
+            onBlur={this.handleRadioInputBlur}
           />
         </div>
         {resolveWrappedSlot($slots.default, (children) => {

@@ -1,22 +1,14 @@
+import type { CSSProperties, PropType, Ref, SlotsType, VNode } from 'vue'
 import type { ThemeProps } from '../../_mixins'
-import type { SpinTheme } from '../styles'
+import type { ExtractPublicPropTypes } from '../../_utils'
+import type { SpinTheme, SpinThemeOverrides } from '../styles'
 import { pxfy } from 'seemly'
 import { useCompitable } from 'vooks'
-import {
-  computed,
-  type CSSProperties,
-  defineComponent,
-  h,
-  type PropType,
-  ref,
-  type SlotsType,
-  Transition,
-  type VNode,
-  watchEffect
-} from 'vue'
+import { computed, defineComponent, h, ref, Transition, watchEffect } from 'vue'
 import { NBaseLoading } from '../../_internal'
+import { exposedLoadingProps } from '../../_internal/loading/src/Loading'
 import { useConfig, useTheme, useThemeClass } from '../../_mixins'
-import { createKey, type ExtractPublicPropTypes, warnOnce } from '../../_utils'
+import { createKey, warnOnce } from '../../_utils'
 import { spinLight } from '../styles'
 import style from './styles/index.cssr'
 
@@ -27,11 +19,10 @@ const STROKE_WIDTH = {
 }
 
 export const spinProps = {
-  ...(useTheme.props as ThemeProps<SpinTheme>),
+  ...(useTheme.props as ThemeProps<SpinTheme, SpinThemeOverrides>),
   contentClass: String,
   contentStyle: [Object, String] as PropType<CSSProperties | string>,
   description: String,
-  stroke: String,
   size: {
     type: [String, Number] as PropType<'small' | 'medium' | 'large' | number>,
     default: 'medium'
@@ -40,7 +31,6 @@ export const spinProps = {
     type: Boolean,
     default: true
   },
-  strokeWidth: Number,
   rotate: {
     type: Boolean,
     default: true
@@ -52,7 +42,9 @@ export const spinProps = {
     },
     default: undefined
   },
-  delay: Number
+  delay: Number,
+  ...exposedLoadingProps,
+  strokeWidth: Number
 }
 
 export type SpinProps = ExtractPublicPropTypes<typeof spinProps>
@@ -148,7 +140,9 @@ export default defineComponent({
         const { size } = props
         return STROKE_WIDTH[typeof size === 'number' ? 'medium' : size]
       }),
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -181,6 +175,8 @@ export default defineComponent({
           style={$slots.default ? '' : (this.cssVars as CSSProperties)}
           stroke={this.stroke}
           stroke-width={this.mergedStrokeWidth}
+          radius={this.radius}
+          scale={this.scale}
           class={`${mergedClsPrefix}-spin`}
         />
         {descriptionNode}
@@ -200,7 +196,7 @@ export default defineComponent({
           ]}
           style={this.contentStyle}
         >
-          {$slots}
+          {$slots.default?.()}
         </div>
         <Transition name="fade-in-transition">
           {{

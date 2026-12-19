@@ -1,7 +1,15 @@
+import type {
+  CSSProperties,
+  PropType,
+  Ref,
+  SlotsType,
+  VNode,
+  VNodeChild
+} from 'vue'
 import type { ThemeProps } from '../../_mixins'
 import type { ExtractPublicPropTypes, MaybeArray } from '../../_utils'
 import type { InputInst, InputProps } from '../../input'
-import type { DynamicTagsTheme } from '../styles'
+import type { DynamicTagsTheme, DynamicTagsThemeOverrides } from '../styles'
 import type {
   DynamicTagsInputSlotProps,
   DynamicTagsOption,
@@ -10,19 +18,15 @@ import type {
   OnUpdateValue,
   OnUpdateValueImpl
 } from './interface'
+import type { DynamicTagsSize } from './public-types'
 import { useMergedState } from 'vooks'
 import {
   computed,
-  type CSSProperties,
   defineComponent,
   h,
   nextTick,
-  type PropType,
   ref,
-  type SlotsType,
   toRef,
-  type VNode,
-  type VNodeChild,
   watchEffect
 } from 'vue'
 import { NBaseIcon } from '../../_internal'
@@ -44,12 +48,12 @@ import { dynamicTagsLight } from '../styles'
 import style from './styles/index.cssr'
 
 export const dynamicTagsProps = {
-  ...(useTheme.props as ThemeProps<DynamicTagsTheme>),
+  ...(useTheme.props as ThemeProps<
+    DynamicTagsTheme,
+    DynamicTagsThemeOverrides
+  >),
   ...commonProps,
-  size: {
-    type: String as PropType<'small' | 'medium' | 'large'>,
-    default: 'medium'
-  },
+  size: String as PropType<DynamicTagsSize>,
   closable: {
     type: Boolean,
     default: true
@@ -102,7 +106,15 @@ export default defineComponent({
         }
       })
     }
-    const { mergedClsPrefixRef, inlineThemeDisabled } = useConfig(props)
+    const { mergedClsPrefixRef, inlineThemeDisabled, mergedComponentPropsRef }
+      = useConfig(props)
+    const mergedSizeRef = computed(() => {
+      return (
+        props.size
+        || mergedComponentPropsRef?.value?.DynamicTags?.size
+        || 'medium'
+      )
+    })
     const { localeRef } = useLocale('DynamicTags')
     const formItem = useFormItem(props)
     const { mergedDisabledRef } = formItem
@@ -128,7 +140,7 @@ export default defineComponent({
       return localeRef.value.add
     })
     const inputSizeRef = computed(() => {
-      return smallerSize(props.size)
+      return smallerSize(mergedSizeRef.value)
     })
     const triggerDisabledRef = computed(() => {
       return (
@@ -159,6 +171,8 @@ export default defineComponent({
       doChange(tags)
     }
     function handleInputKeyDown(e: KeyboardEvent): void {
+      if (inputInstRef.value?.isCompositing)
+        return
       switch (e.key) {
         case 'Enter':
           handleInputConfirm()
@@ -198,9 +212,11 @@ export default defineComponent({
       : undefined
     return {
       mergedClsPrefix: mergedClsPrefixRef,
-      inputInstRef,
+      // reduce dts: string ref only, type unused in render
+      inputInstRef: inputInstRef as unknown,
       localizedAdd: localizedAddRef,
       inputSize: inputSizeRef,
+      mergedSize: mergedSizeRef,
       inputValue: inputValueRef,
       showInput: showInputRef,
       inputForceFocused: inputForceFocusedRef,
@@ -213,7 +229,9 @@ export default defineComponent({
       handleCloseClick,
       handleInputConfirm,
       mergedTheme: themeRef,
-      cssVars: inlineThemeDisabled ? undefined : cssVarsRef,
+      cssVars: inlineThemeDisabled
+        ? undefined
+        : (cssVarsRef as Ref<CSSProperties>),
       themeClass: themeClassHandle?.themeClass,
       onRender: themeClassHandle?.onRender
     }
@@ -238,7 +256,7 @@ export default defineComponent({
               tagStyle,
               type,
               round,
-              size,
+              mergedSize,
               color,
               closable,
               mergedDisabled,
@@ -269,7 +287,7 @@ export default defineComponent({
                     style={tagStyle}
                     type={type}
                     round={round}
-                    size={size}
+                    size={mergedSize}
                     color={color}
                     closable={closable}
                     disabled={mergedDisabled}

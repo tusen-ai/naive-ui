@@ -91,17 +91,18 @@ describe('n-radio', () => {
   })
 
   it('should work with `onUpdate:checked` prop', async () => {
-    const onUpdate1 = jest.fn()
-    const onUpdate2 = jest.fn()
+    const onUpdate1 = vi.fn()
+    const onUpdate2 = vi.fn()
     const wrapper = mount(NRadio, {
-      props: { 'onUpdate:checked': onUpdate1, onUpdateChecked: onUpdate2 }
+      props: { 'onUpdate:checked': onUpdate1, onUpdateChecked: onUpdate2 },
+      // special case for trigger click with radio input need `attachTo`
+      // https://github.com/vuejs/test-utils/issues/1470
+      attachTo: document.body
     })
 
     await wrapper.find('.n-radio').trigger('click')
-    setTimeout(() => {
-      expect(onUpdate1).toHaveBeenCalled()
-      expect(onUpdate2).toHaveBeenCalled()
-    }, 0)
+    expect(onUpdate1).toHaveBeenCalled()
+    expect(onUpdate2).toHaveBeenCalled()
     wrapper.unmount()
   })
 })
@@ -214,9 +215,61 @@ describe('n-radio-group', () => {
     wrapper.unmount()
   })
 
-  it('should work with `on-update:value` prop', async () => {
-    const onUpdate = jest.fn()
+  it('should work with `options` prop', async () => {
+    const onUpdateValue = vi.fn()
     const wrapper = mount(NRadioGroup, {
+      attachTo: document.body,
+      props: {
+        defaultValue: false,
+        options: [
+          { label: 'False', value: false },
+          { label: 'True', value: true },
+          { label: 'Disabled', value: 'disabled', disabled: true }
+        ],
+        onUpdateValue
+      }
+    })
+    const radios = wrapper.findAll('.n-radio')
+    expect(radios).toHaveLength(3)
+    expect(radios[0].text()).toContain('False')
+    expect(radios[0].classes()).toContain('n-radio--checked')
+    expect(radios[2].classes()).toContain('n-radio--disabled')
+
+    await radios[1].trigger('click')
+    expect(onUpdateValue).toHaveBeenCalledWith(true)
+    wrapper.unmount()
+  })
+
+  it('should support custom option fields and ignore the default slot', () => {
+    const wrapper = mount(NRadioGroup, {
+      props: {
+        value: 2,
+        options: [
+          { name: 'One', id: 1 },
+          { name: 'Two', id: 2 }
+        ],
+        labelField: 'name',
+        valueField: 'id'
+      },
+      slots: {
+        default: () => h(NRadio, { value: 3, label: 'Ignored' })
+      }
+    })
+    const radios = wrapper.findAll('.n-radio')
+    expect(radios).toHaveLength(2)
+    expect(radios.map(radio => radio.text())).toEqual(['One', 'Two'])
+    expect(
+      radios.map(radio => radio.find('input').attributes('value'))
+    ).toEqual(['1', '2'])
+    expect(radios[1].classes()).toContain('n-radio--checked')
+    expect(wrapper.text()).not.toContain('Ignored')
+    wrapper.unmount()
+  })
+
+  it('should work with `on-update:value` prop', async () => {
+    const onUpdate = vi.fn()
+    const wrapper = mount(NRadioGroup, {
+      attachTo: document.body,
       props: {
         onUpdateValue: onUpdate
       },
@@ -229,9 +282,7 @@ describe('n-radio-group', () => {
     })
 
     await wrapper.findAll('.n-radio')[1].trigger('click')
-    setTimeout(() => {
-      expect(onUpdate).toHaveBeenCalled()
-      wrapper.unmount()
-    }, 0)
+    expect(onUpdate).toHaveBeenCalled()
+    wrapper.unmount()
   })
 })
