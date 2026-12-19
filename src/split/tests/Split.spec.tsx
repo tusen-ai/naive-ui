@@ -604,4 +604,28 @@ describe('n-split', () => {
     expect(onUpdateSize).not.toHaveBeenCalled()
     expect(onDragEnd).not.toHaveBeenCalled()
   })
+
+  it('should not clobber document.body.style.cursor when unmounting or disabling an idle split', async () => {
+    document.body.style.cursor = 'wait'
+    try {
+      const wrapper = mount(NSplit, {
+        props: {
+          lazy: true
+        },
+        slots: {
+          1: () => 'Pane 1',
+          2: () => 'Pane 2'
+        }
+      })
+
+      await wrapper.setProps({ disabled: true })
+      expect(document.body.style.cursor).toBe('wait')
+
+      wrapper.unmount()
+      expect(document.body.style.cursor).toBe('wait')
+    }
+    finally {
+      document.body.style.cursor = ''
+    }
+  })
 })

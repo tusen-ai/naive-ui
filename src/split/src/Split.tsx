@@ -159,12 +159,16 @@ export default defineComponent({
     let offset = 0
     let activeCleanupDrag: (() => void) | null = null
     const cleanupDrag = (): void => {
-      activeCleanupDrag?.()
-      activeCleanupDrag = null
+      if (!activeCleanupDrag && !isDraggingRef.value)
+        return
+      if (activeCleanupDrag) {
+        activeCleanupDrag()
+        activeCleanupDrag = null
+        document.body.style.cursor = ''
+      }
       pendingSizeRef.value = null
       indicatorStyleRef.value = {}
       isDraggingRef.value = false
-      document.body.style.cursor = ''
     }
     onBeforeUnmount(cleanupDrag)
     watch(
