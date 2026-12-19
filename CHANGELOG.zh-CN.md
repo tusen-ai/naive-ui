@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-notification-provider` 在对已关闭的通知调用 `destroy` 后，`max` 限制失效的问题
+
 ## 2.45.3
 
 `2026-08-28`

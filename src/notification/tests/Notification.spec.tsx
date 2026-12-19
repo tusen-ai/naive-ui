@@ -172,6 +172,41 @@ describe('notification-provider', () => {
     expect(document.querySelectorAll('.n-notification').length).toBe(2)
     wrapper.unmount()
   })
+  it('props.max ignores destroying an already removed notification', async () => {
+    let api!: ReturnType<typeof useNotification>
+    const Test = defineComponent({
+      setup() {
+        api = useNotification()
+      },
+      render() {
+        return null
+      }
+    })
+    const wrapper = mount(NNotificationProvider, {
+      props: {
+        max: 1
+      },
+      global: {
+        stubs: { transition: false }
+      },
+      slots: {
+        default: () => <Test />
+      }
+    })
+    const closed = api.info({ title: 'closed' })
+    await nextTick()
+    closed.destroy()
+    await sleep(300)
+    expect(document.querySelectorAll('.n-notification').length).toBe(0)
+    // the notification is already gone, destroying it again is a no-op
+    closed.destroy()
+    api.info({ title: 'first' })
+    api.info({ title: 'second' })
+    await nextTick()
+    await sleep(300)
+    expect(document.querySelectorAll('.n-notification').length).toBe(1)
+    wrapper.unmount()
+  })
   it('should work with `placement` prop', async () => {
     const Test = defineComponent({
       setup() {
