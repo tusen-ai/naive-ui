@@ -6,7 +6,7 @@
 import type { TransferOption } from 'naive-ui'
 import { ref } from 'vue'
 
-const values = ref([1])
+const values = ref<Array<string | number>>([1])
 const options = ref<TransferOption[]>([])
 function getOptions() {
   setTimeout(() => {

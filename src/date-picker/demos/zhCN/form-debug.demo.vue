@@ -7,7 +7,7 @@ import type { FormRules } from 'naive-ui'
 import { ref } from 'vue'
 
 const model = ref({
-  date: null
+  date: null as number | null
 })
 
 const rules: FormRules = {

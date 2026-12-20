@@ -5,10 +5,10 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const datetime = ref(null)
-const date = ref(null)
-const datetimerange = ref(null)
-const daterange = ref(null)
+const datetime = ref<number | null>(null)
+const date = ref<number | null>(null)
+const datetimerange = ref<[number, number] | null>(null)
+const daterange = ref<[number, number] | null>(null)
 const disabled = ref(true)
 </script>
 

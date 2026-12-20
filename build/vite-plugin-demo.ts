@@ -1,5 +1,7 @@
 import type { Plugin } from 'vite'
+import ts6 from '@typescript/typescript6'
 import vue from '@vitejs/plugin-vue'
+import { registerTS } from 'vue/compiler-sfc'
 import { getTransformedVueSrc } from './utils/get-demo-by-path'
 import { cssRenderPlugin } from './vite-plugin-css-render'
 import { demoIndexTransFormPlugin } from './vite-plugin-index-tranform'
@@ -7,6 +9,10 @@ import { demoIndexTransFormPlugin } from './vite-plugin-index-tranform'
 const fileRegex = /\.(md|vue)$/
 
 export function createDemoPlugin(): Plugin[] {
+  // @vue/compiler-sfc still relies on TypeScript 6's JS API (`ts.sys` / module resolution)
+  // to resolve imported prop types in `<script setup lang="ts">`.
+  registerTS(() => ts6 as any)
+
   const vuePlugin = vue({
     include: [/\.vue$/, /\.md$/]
   })

@@ -8,9 +8,9 @@ import { ref } from 'vue'
 
 const message = useMessage()
 const datetime = ref(1183135260000)
-const date = ref(null)
-const datetimerange = ref(null)
-const daterange = ref(null)
+const date = ref<number | null>(null)
+const datetimerange = ref<[number, number] | null>(null)
+const daterange = ref<[number, number] | null>(null)
 const disabled = ref(false)
 
 function onBlur1() {

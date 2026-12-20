@@ -34,7 +34,7 @@ function createTimeForNumber(num: number) {
 }
 
 const inputValueRef = ref('10:29')
-const inputNumberValueRef = ref(1029)
+const inputNumberValueRef = ref<number | null>(1029)
 const selectValueRef = ref('10:29')
 
 const selectOptions = [
@@ -61,11 +61,11 @@ const inputFeedback = computed(() => {
 })
 
 const inputNumberValidationStatus = computed(() => {
-  return createStatus(createTimeForNumber(inputNumberValueRef.value))
+  return createStatus(createTimeForNumber(inputNumberValueRef.value ?? 0))
 })
 
 const inputNumberFeedback = computed(() => {
-  return createFeedback(createTimeForNumber(inputNumberValueRef.value))
+  return createFeedback(createTimeForNumber(inputNumberValueRef.value ?? 0))
 })
 
 const selectValidationStatus = computed(() => {

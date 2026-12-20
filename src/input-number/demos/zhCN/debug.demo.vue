@@ -13,8 +13,8 @@ function handleUpdateValue2(v: number | null) {
   console.log(v)
 }
 
-const value1 = ref(null)
-const value2 = ref(null)
+const value1 = ref<number | null>(null)
+const value2 = ref<number | null>(null)
 </script>
 
 <template>

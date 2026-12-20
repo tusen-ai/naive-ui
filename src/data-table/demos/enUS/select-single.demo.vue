@@ -5,7 +5,7 @@ Set `multiple: false` to make the column of `type='selection` a single selection
 </markdown>
 
 <script lang="ts" setup>
-import type { DataTableColumns } from 'naive-ui'
+import type { DataTableColumns, DataTableRowKey } from 'naive-ui'
 import { ref } from 'vue'
 
 interface RowData {
@@ -46,7 +46,7 @@ function createColumns(): DataTableColumns<RowData> {
   ]
 }
 
-const checkedRowKeysRef = ref([4, 1])
+const checkedRowKeysRef = ref<DataTableRowKey[]>([4, 1])
 const columns = createColumns()
 const pagination = {
   pageSize: 6

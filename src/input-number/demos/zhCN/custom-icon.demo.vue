@@ -6,7 +6,7 @@
 import { ArrowDownCircleOutline, ArrowUpCircleOutline } from '@vicons/ionicons5'
 import { ref } from 'vue'
 
-const value = ref(0)
+const value = ref<number | null>(0)
 </script>
 
 <template>

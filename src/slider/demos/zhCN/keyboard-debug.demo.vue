@@ -13,6 +13,14 @@ const keyboard = ref(false)
   <n-space vertical>
     <n-switch v-model:value="keyboard" />
     <n-slider v-model:value="value" :step="10" :keyboard="keyboard" />
-    <n-input-number v-model:value="value" size="small" />
+    <n-input-number
+      :value="value"
+      size="small"
+      @update:value="
+        (v) => {
+          if (v !== null) value = v
+        }
+      "
+    />
   </n-space>
 </template>

@@ -13,6 +13,14 @@ const value = ref(0)
 <template>
   <n-space vertical>
     <n-slider v-model:value="value" :step="10" reverse />
-    <n-input-number v-model:value="value" size="small" />
+    <n-input-number
+      :value="value"
+      size="small"
+      @update:value="
+        (v) => {
+          if (v !== null) value = v
+        }
+      "
+    />
   </n-space>
 </template>

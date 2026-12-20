@@ -6,10 +6,10 @@
 import { FlashOutline } from '@vicons/ionicons5'
 import { ref } from 'vue'
 
-const value1 = ref(null)
-const value2 = ref(null)
-const value3 = ref(null)
-const value4 = ref(null)
+const value1 = ref<string | null>(null)
+const value2 = ref<string | null>(null)
+const value3 = ref<string | null>(null)
+const value4 = ref<string | null>(null)
 const value5 = ref('Test value')
 const value6 = ref('Test value')
 </script>

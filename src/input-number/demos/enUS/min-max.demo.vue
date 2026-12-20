@@ -7,7 +7,7 @@ You can set minimum and maximum values too.
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const value = ref(null)
+const value = ref<number | null>(null)
 </script>
 
 <template>
