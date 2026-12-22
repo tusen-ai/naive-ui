@@ -143,7 +143,7 @@ empty-debug.vue
 | align | `'left' \| 'right' \| 'center'` | `'left'` | 列内的文本排列 |  |
 | allowExport | `boolean` | `true` | 这一列是否可以导出 | 2.40.0 |
 | cellProps | `(rowData: object, rowIndex: number) => object` | `undefined` | 该列单元格的 HTML 属性 | 2.27.0 |
-| children | `DataTableColumn[]` | `undefined` | 成组列头的子节点 |  |
+| children | `Array<DataTableBaseColumn \| DataTableColumnGroup>` | `undefined` | 分组表头下的普通列或嵌套分组 |  |
 | className | `string` | `undefined` | 列的类名 |  |
 | colSpan | `(rowData: object, rowIndex: number) => number` | `undefined` | 该列单元格的的 col span |  |
 | customNextSortOrder | `(order: 'descend' \| 'ascend' \| false) => 'descend' \| 'ascend' \| false` | `undefined` | 使用这个函数自定义下一个排序的状态 | 2.43.0 |

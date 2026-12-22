@@ -131,7 +131,7 @@ export-csv.vue
 | align | `'left' \| 'right' \| 'center'` | `'left'` | Text align in column. |  |
 | allowExport | `boolean` | `true` | Can the column exported | 2.40.0 |
 | cellProps | `(rowData: object, rowIndex: number) => object` | `undefined` | HTML attributes of the column's cell. | 2.27.0 |
-| children | `DataTableColumn[]` | `undefined` | Child nodes of a grouped column. |  |
+| children | `Array<DataTableBaseColumn \| DataTableColumnGroup>` | `undefined` | Child columns or nested column groups. |  |
 | className | `string` | `undefined` | Class name of the column. |  |
 | colSpan | `(rowData: object, rowIndex: number) => number` | `undefined` | The col span of the column cell. |  |
 | customNextSortOrder | `(order: 'descend' \| 'ascend' \| false) => 'descend' \| 'ascend' \| false` | `undefined` | A function for custom next sorting status. | 2.43.0 |
