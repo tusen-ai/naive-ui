@@ -1417,6 +1417,26 @@ describe('props.columns', () => {
     wrapper.unmount()
   })
 
+  it('should support nested column groups', () => {
+    const columns: DataTableColumns<{ score: number }> = [
+      {
+        key: 'results',
+        children: [
+          {
+            key: 'scores',
+            children: [{ key: 'score', render: row => row.score.toFixed(1) }]
+          }
+        ]
+      }
+    ]
+    const wrapper = mount(() => (
+      <NDataTable columns={columns} data={[{ key: 1, score: 42 }]} />
+    ))
+    expect(wrapper.findAll('thead tr')).toHaveLength(3)
+    expect(wrapper.find('tbody td').text()).toBe('42.0')
+    wrapper.unmount()
+  })
+
   it('should work with `className` prop', async () => {
     const columns: DataTableColumns = [
       {

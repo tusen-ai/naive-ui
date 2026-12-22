@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-data-table` column types rejecting nested column groups, closes [#7489](https://github.com/tusen-ai/naive-ui/issues/7489).
+
 ## 2.45.3
 
 `2026-08-28`

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-data-table` 的列类型不允许嵌套分组表头的问题，关闭 [#7489](https://github.com/tusen-ai/naive-ui/issues/7489)
+
 ## 2.45.3
 
 `2026-08-28`
