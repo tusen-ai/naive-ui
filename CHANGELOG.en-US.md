@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix swapped zoom in and zoom out tooltips of `n-image` in arDZ, itIT and plPL locales, and correct arDZ translations.
+
 ## 2.45.3
 
 `2026-08-28`

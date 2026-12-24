@@ -119,8 +119,8 @@ const plPL: NLocale = {
     tipNext: 'Następne zdjęcie (→)',
     tipCounterclockwise: 'Przeciwnie do ruchu wskazówek zegara',
     tipClockwise: 'Zgodnie z ruchem wskazówek zegara',
-    tipZoomOut: 'Powiększ',
-    tipZoomIn: 'Pomniejsz',
+    tipZoomOut: 'Pomniejsz',
+    tipZoomIn: 'Powiększ',
     tipDownload: 'Pobierz',
     tipClose: 'Zamknij (Esc)',
     // TODO: translation

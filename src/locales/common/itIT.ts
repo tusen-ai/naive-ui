@@ -125,8 +125,8 @@ const itIT: NLocale = {
     tipNext: 'Immagine successiva (→)',
     tipCounterclockwise: 'Ruota a sinistra',
     tipClockwise: 'Ruota a destra',
-    tipZoomOut: 'Ingrandisci',
-    tipZoomIn: 'Riduci',
+    tipZoomOut: 'Riduci',
+    tipZoomIn: 'Ingrandisci',
     tipDownload: 'Download',
     tipClose: 'Chiudi (Esc)',
     tipOriginalSize: 'Torna alla dimensione originale'
