@@ -35,20 +35,20 @@ const arDZ: NLocale = {
     clear: 'مسح',
     now: 'الآن',
     confirm: 'تأكيد',
-    selectTime: 'إختيار الوقت',
-    selectDate: 'إختيار التاريخ',
-    datePlaceholder: 'إختيار التاريخ',
-    datetimePlaceholder: 'إختيار التاريخ والوقت',
-    monthPlaceholder: 'إختيار الشهر',
-    yearPlaceholder: 'إختيار السنة',
-    quarterPlaceholder: 'إختيار الربع',
-    weekPlaceholder: 'Select Week',
+    selectTime: 'اختيار الوقت',
+    selectDate: 'اختيار التاريخ',
+    datePlaceholder: 'اختيار التاريخ',
+    datetimePlaceholder: 'اختيار التاريخ والوقت',
+    monthPlaceholder: 'اختيار الشهر',
+    yearPlaceholder: 'اختيار السنة',
+    quarterPlaceholder: 'اختيار الربع',
+    weekPlaceholder: 'اختيار الأسبوع',
     startDatePlaceholder: 'تاريخ البدء',
-    endDatePlaceholder: 'تاريخ الإنتهاء',
+    endDatePlaceholder: 'تاريخ الانتهاء',
     startDatetimePlaceholder: 'تاريخ ووقت البدء',
-    endDatetimePlaceholder: 'تاريخ ووقت الإنتهاء',
+    endDatetimePlaceholder: 'تاريخ ووقت الانتهاء',
     startMonthPlaceholder: 'شهر البدء',
-    endMonthPlaceholder: 'شهر الإنتهاء',
+    endMonthPlaceholder: 'شهر الانتهاء',
     monthBeforeYear: true,
     firstDayOfWeek: 6 as 0 | 1 | 2 | 3 | 4 | 5 | 6,
     today: 'اليوم'
@@ -74,17 +74,17 @@ const arDZ: NLocale = {
     description: 'لا توجد بيانات'
   },
   Select: {
-    placeholder: 'يرجى الإختيار'
+    placeholder: 'يرجى الاختيار'
   },
   TimePicker: {
-    placeholder: 'إختيار الوقت',
+    placeholder: 'اختيار الوقت',
     positiveText: 'تأكيد',
     negativeText: 'إلغاء',
     now: 'الآن',
     clear: 'مسح'
   },
   Pagination: {
-    goto: 'إذهب إلى',
+    goto: 'اذهب إلى',
     selectionSuffix: 'صفحة'
   },
   DynamicTags: {
@@ -106,26 +106,26 @@ const arDZ: NLocale = {
     title: 'محرر النمط',
     clearAllVars: 'مسح جميع المتغيرات',
     clearSearch: 'مسح البحث',
-    filterCompName: 'تصفية إسم المكون',
-    filterVarName: 'تصفية إسم المتغير',
-    import: 'إستيراد',
+    filterCompName: 'تصفية اسم المكون',
+    filterVarName: 'تصفية اسم المتغير',
+    import: 'استيراد',
     export: 'تصدير',
-    restore: 'إعادة تعيين إلى الإفتراضي'
+    restore: 'إعادة تعيين إلى الافتراضي'
   },
   Image: {
     tipPrevious: '(→) الصورة السابقة',
     tipNext: '(←) الصورة التالية',
     tipCounterclockwise: 'عكس عقارب الساعة',
-    tipClockwise: 'إتجاه عقارب الساعة',
-    tipZoomOut: 'تكبير',
-    tipZoomIn: 'تصغير',
+    tipClockwise: 'اتجاه عقارب الساعة',
+    tipZoomOut: 'تصغير',
+    tipZoomIn: 'تكبير',
     tipDownload: 'للتحميل',
     tipClose: 'إغلاق (Esc زر)',
     tipOriginalSize: 'تكبير إلى الحجم الأصلي'
   },
   Heatmap: {
-    less: 'less',
-    more: 'more',
+    less: 'أقل',
+    more: 'أكثر',
     monthFormat: 'MMM',
     weekdayFormat: 'eeeeee'
   }

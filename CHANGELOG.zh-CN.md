@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-image` 在 arDZ、itIT、plPL 语言下放大和缩小提示文字颠倒的问题，并修正 arDZ 的翻译
+
 ## 2.45.3
 
 `2026-08-28`
