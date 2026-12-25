@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix a typo, Turkish words and untranslated `n-heatmap` labels in the `azAZ` locale.
+
 ## 2.45.3
 
 `2026-08-28`

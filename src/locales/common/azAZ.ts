@@ -39,16 +39,16 @@ const azAZ: NLocale = {
     selectDate: 'Tarixi seçin',
     datePlaceholder: 'Tarixi seç',
     datetimePlaceholder: 'Tarix və vaxtı seçin',
-    monthPlaceholder: 'Ayi seçin',
+    monthPlaceholder: 'Ayı seçin',
     yearPlaceholder: 'İli seçin',
     quarterPlaceholder: 'Rübu seçin',
     weekPlaceholder: 'Həftəni seçin',
     startDatePlaceholder: 'Başlanğıc tarixi',
-    endDatePlaceholder: 'Son tarix',
+    endDatePlaceholder: 'Bitmə tarixi',
     startDatetimePlaceholder: 'Başlanğıc tarixi və vaxtı',
-    endDatetimePlaceholder: 'Bitiş tarixi və vaxtı',
+    endDatetimePlaceholder: 'Bitmə tarixi və vaxtı',
     startMonthPlaceholder: 'Başlanğıc ayı',
-    endMonthPlaceholder: 'Son ay',
+    endMonthPlaceholder: 'Bitmə ayı',
     monthBeforeYear: true,
     firstDayOfWeek: 0 as 0 | 1 | 2 | 3 | 4 | 5 | 6,
     today: 'Bu gün'
@@ -110,7 +110,7 @@ const azAZ: NLocale = {
     filterVarName: 'Dəyişən adını filtrlə',
     import: 'İdxal et',
     export: 'İxrac et',
-    restore: 'Varsayılanı bərpa et'
+    restore: 'Standartı bərpa et'
   },
   Image: {
     tipPrevious: 'Əvvəlki şəkil (←)',
@@ -124,8 +124,8 @@ const azAZ: NLocale = {
     tipOriginalSize: 'Orijinal ölçüyə yaxınlaşdır'
   },
   Heatmap: {
-    less: 'less',
-    more: 'more',
+    less: 'az',
+    more: 'çox',
     monthFormat: 'MMM',
     weekdayFormat: 'eeeeee'
   }
