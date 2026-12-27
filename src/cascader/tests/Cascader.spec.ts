@@ -280,4 +280,21 @@ describe('n-cascader', () => {
     expect(errorHandler).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+
+  it('should add pending class to option on keyboard navigation', async () => {
+    const wrapper = mount(NCascader, {
+      attachTo: document.body,
+      props: {
+        show: true,
+        virtualScroll: false,
+        options: getOptions()
+      }
+    })
+    await wrapper.find('.n-base-selection').trigger('keydown', {
+      key: 'ArrowDown'
+    })
+    const options = document.querySelectorAll('.n-cascader-option')
+    expect(options[0].classList).toContain('n-cascader-option--pending')
+    wrapper.unmount()
+  })
 })
