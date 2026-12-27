@@ -110,6 +110,7 @@ const zhTW: NLocale = {
     filterVarName: '過濾變數名稱',
     import: '匯入',
     export: '匯出',
+    exportFull: '匯出完整主題',
     restore: '恢復預設'
   },
   Image: {

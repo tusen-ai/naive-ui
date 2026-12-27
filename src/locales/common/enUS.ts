@@ -108,6 +108,7 @@ const enUS = {
     filterVarName: 'Filter Variable Name',
     import: 'Import',
     export: 'Export',
+    exportFull: 'Export Full Theme',
     restore: 'Reset to Default'
   },
   Image: {
@@ -130,5 +131,9 @@ const enUS = {
   }
 }
 
-export type NLocale = typeof enUS
+export type NLocale = Omit<typeof enUS, 'ThemeEditor'> & {
+  ThemeEditor: Omit<typeof enUS.ThemeEditor, 'exportFull'> & {
+    exportFull?: string
+  }
+}
 export default enUS

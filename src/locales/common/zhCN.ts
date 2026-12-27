@@ -110,6 +110,7 @@ const zhCN: NLocale = {
     filterVarName: '过滤变量名',
     import: '导入',
     export: '导出',
+    exportFull: '导出完整主题',
     restore: '恢复默认'
   },
   Image: {

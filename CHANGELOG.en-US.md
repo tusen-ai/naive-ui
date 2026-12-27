@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Feats
+
+- Add an option to export all resolved theme variables as JSON in `n-theme-editor`, see [#8227](https://github.com/tusen-ai/naive-ui/issues/8227).
+
 ## 2.45.3
 
 `2026-08-28`

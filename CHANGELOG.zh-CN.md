@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Feats
+
+- `n-theme-editor` 支持将当前主题的全部变量导出为 JSON，见 [#8227](https://github.com/tusen-ai/naive-ui/issues/8227)
+
 ## 2.45.3
 
 `2026-08-28`
