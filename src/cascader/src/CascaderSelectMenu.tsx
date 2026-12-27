@@ -71,7 +71,8 @@ export default defineComponent({
       doUncheck: cascaderDoUncheck,
       doCheck: cascaderDoCheck,
       scrollbarPropsRef,
-      clearPattern
+      clearPattern,
+      getColumnStyleRef
     } = inject(cascaderInjectionKey)!
     const menuInstRef = ref<InternalSelectMenuRef | null>(null)
     const selectOptionsRef = computed(() => {
@@ -183,6 +184,7 @@ export default defineComponent({
       handleClickOutside,
       cascaderSlots,
       scrollbarProps: scrollbarPropsRef,
+      getColumnStyle: getColumnStyleRef,
       ...exposedRef
     }
   },
@@ -199,6 +201,7 @@ export default defineComponent({
                     onResize={this.handleResize}
                     clsPrefix={mergedClsPrefix}
                     class={`${mergedClsPrefix}-cascader-menu`}
+                    style={this.getColumnStyle?.({ level: 0 })}
                     autoPending
                     themeOverrides={
                       mergedTheme.peerOverrides.InternalSelectMenu

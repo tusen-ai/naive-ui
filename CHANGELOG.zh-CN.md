@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-cascader` 的 `get-column-style` 在过滤菜单上不生效的问题
+
 ## 2.45.3
 
 `2026-08-28`
