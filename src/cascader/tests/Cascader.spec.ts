@@ -280,4 +280,30 @@ describe('n-cascader', () => {
     expect(errorHandler).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+
+  it('should apply `get-column-style` to the filter menu', async () => {
+    const getColumnStyle = vi.fn(() => ({ width: '300px' }))
+    const wrapper = mount(NCascader, {
+      attachTo: document.body,
+      props: {
+        show: true,
+        filterable: true,
+        options: getOptions(),
+        getColumnStyle
+      }
+    })
+    expect(
+      (document.querySelector('.n-cascader-submenu') as HTMLElement).style.width
+    ).toBe('300px')
+    getColumnStyle.mockClear()
+    await wrapper.find('input').setValue('l-1')
+    await nextTick()
+    const filterMenu = document.querySelector(
+      '.n-base-select-menu.n-cascader-menu'
+    ) as HTMLElement
+    expect(filterMenu).not.toEqual(null)
+    expect(filterMenu.style.width).toBe('300px')
+    expect(getColumnStyle).toHaveBeenCalledWith({ level: 0 })
+    wrapper.unmount()
+  })
 })
