@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix the missing `field` property in the types of the rule passed to `n-form` `validator` and `asyncValidator` callbacks, closes [#7538](https://github.com/tusen-ai/naive-ui/issues/7538).
+
 ## 2.45.3
 
 `2026-08-28`

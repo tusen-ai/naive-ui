@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-form` 的 `validator` 和 `asyncValidator` 回调中 `rule` 参数类型缺少 `field` 属性的问题，关闭 [#7538](https://github.com/tusen-ai/naive-ui/issues/7538)
+
 ## 2.45.3
 
 `2026-08-28`

@@ -1,4 +1,4 @@
-import type { FormInst } from '../index'
+import type { FormInst, FormItemRule } from '../index'
 /* eslint-disable unused-imports/no-unused-vars */
 import type { FormValidateCallback } from '../src/interface'
 import { mount } from '@vue/test-utils'
@@ -10,6 +10,34 @@ import { NForm, NFormItem } from '../index'
 describe('n-form', () => {
   it('should work with import on demand', () => {
     mount(NForm)
+  })
+  it('passes the field path to sync and async validators', async () => {
+    const formRef = ref<FormInst>()
+    const fields: Array<string | undefined> = []
+    const rules: FormItemRule[] = [
+      {
+        validator(rule) {
+          fields.push(rule.field)
+          return true
+        }
+      },
+      {
+        asyncValidator(rule) {
+          fields.push(rule.field)
+          return Promise.resolve()
+        }
+      }
+    ]
+    const wrapper = mount(() => (
+      <NForm ref={formRef} model={{ user: { name: 'Ada' } }}>
+        {{
+          default: () => <NFormItem path="user.name" rule={rules} />
+        }}
+      </NForm>
+    ))
+    await formRef.value!.validate()
+    expect(fields).toEqual(['user.name', 'user.name'])
+    wrapper.unmount()
   })
   describe('require mark', () => {
     it('doesn\'t show by default', () => {
