@@ -264,6 +264,10 @@ You can use `n-global-style` to sync common global style to the body element. In
 
 Naive-ui provides a theme editor to help you edit theme and export the corresponding configuration. It can be placed inside `n-config-provider`.
 
+**Export** saves only the overrides set in the editor. **Export Full Theme** saves all JSON-serializable common and component variables for the current theme, including inherited overrides and your edits. You can edit either JSON file and load it with **Import**.
+
+When the file contains every built-in theme group, **Import** skips values that match the defaults for the current theme and imported common variables. This preserves built-in styles such as the padding inside `n-input-otp`. To let a component follow a change to `common.primaryColor`, remove its explicit color (for example, `Button.colorPrimary`) before importing.
+
 The theme editor is not included in global installation (`app.use(naive)`). You need to import it explicitly to use it.
 
 ```html

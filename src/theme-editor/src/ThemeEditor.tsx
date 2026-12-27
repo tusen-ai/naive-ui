@@ -1,5 +1,5 @@
 import type { GlobalTheme, GlobalThemeOverrides } from '../../config-provider'
-import { cloneDeep, merge } from 'lodash-es'
+import { cloneDeep, isEqual, isPlainObject, merge } from 'lodash-es'
 import {
   computed,
   defineComponent,
@@ -23,6 +23,7 @@ import { NEmpty } from '../../empty'
 import { NGi, NGrid } from '../../grid'
 import { NIcon } from '../../icon'
 import { NInput } from '../../input'
+import { enUS } from '../../locales'
 import { NPopover } from '../../popover'
 import { NSpace } from '../../space'
 import { lightTheme } from '../../themes/light'
@@ -70,6 +71,26 @@ function showColorPicker(key: string): boolean {
   return false
 }
 
+type ThemeValues = Record<string, Record<string, unknown>>
+
+function removeDefaults(
+  overrides: ThemeValues,
+  key: string,
+  defaults: Record<string, unknown>
+): void {
+  const values = overrides[key]
+  if (!values)
+    return
+  for (const name of Object.keys(values)) {
+    if (isEqual(values[name], defaults[name])) {
+      delete values[name]
+    }
+  }
+  if (!Object.keys(values).length) {
+    delete overrides[key]
+  }
+}
+
 export default defineComponent({
   name: 'ThemeEditor',
   inheritAttrs: false,
@@ -80,36 +101,47 @@ export default defineComponent({
     const overridesRef = ref<any>(
       JSON.parse((localStorage['naive-ui-theme-overrides'] as string) || '{}')
     )
-    const theme = computed(() => {
+    const componentKeys = (
+      Object.keys(lightTheme) as Array<keyof typeof lightTheme>
+    ).filter(key => key !== 'name' && key !== 'common')
+    function resolveTheme(edits: GlobalThemeOverrides): ThemeValues {
       const mergedTheme: GlobalTheme
         = NConfigProvider?.mergedThemeRef.value || lightTheme
       const mergedThemeOverrides
         = NConfigProvider?.mergedThemeOverridesRef.value
-      const common = merge(
+      const defaultCommon = mergedTheme.common || lightTheme.common
+      const commonOverrides = merge(
         {},
-        mergedTheme.common || lightTheme.common,
         mergedThemeOverrides?.common,
-        overridesRef.value.common || {}
-      ) as NonNullable<GlobalTheme['common']>
-      const overrides: GlobalThemeOverrides = {
-        common
-      }
-      for (const key of Object.keys(lightTheme) as Array<
-        Exclude<keyof typeof lightTheme, 'name'>
-      >) {
-        if (key === 'common') {
-          continue
-        }
-        ;(overrides as any)[key] = (mergedTheme[key]?.self?.(common)
-          || lightTheme[key].self?.(common)) as any
-        // There (last line) we must use as any, nor ts 2590 will be raised since the union
-        // is too complex
-        if (mergedThemeOverrides && (overrides as any)[key]) {
-          merge((overrides as any)[key], mergedThemeOverrides[key])
-        }
+        edits.common
+      )
+      const common = merge({}, defaultCommon, commonOverrides)
+      const overrides: ThemeValues = { common }
+      for (const key of componentKeys) {
+        const component = mergedTheme[key]
+        const self = component?.self ?? lightTheme[key].self
+        const inherited = mergedThemeOverrides?.[key]
+        // Match useTheme's precedence before resolving derived variables.
+        const base = component?.common ?? defaultCommon
+        const componentCommon
+          = base === defaultCommon && !inherited?.common && !edits[key]?.common
+            ? common
+            : merge(
+                {},
+                base,
+                commonOverrides,
+                inherited?.common,
+                edits[key]?.common
+              )
+        overrides[key] = merge(
+          {},
+          self?.(componentCommon),
+          inherited
+        ) as Record<string, unknown>
       }
       return overrides
-    })
+    }
+    const theme = computed(() => resolveTheme(overridesRef.value))
     const themeCommonDefaultRef = computed(() => {
       return NConfigProvider?.mergedThemeRef.value?.common || lightTheme.common
     })
@@ -153,6 +185,30 @@ export default defineComponent({
     function toggleMaximized(): void {
       isMaximized.value = !isMaximized.value
     }
+    function parseOverrides(json: string): ThemeValues {
+      const overrides: ThemeValues = JSON.parse(json)
+      if (
+        !isPlainObject(overrides)
+        || !Object.values(overrides).every(isPlainObject)
+      ) {
+        throw new TypeError('Expected an object of theme overrides')
+      }
+      // A full snapshot's defaults must not mask built-in overrides in
+      // nested components (e.g. Input padding inside InputOtp).
+      if (overrides.common && componentKeys.every(key => key in overrides)) {
+        const common = merge(
+          {},
+          themeCommonDefaultRef.value,
+          NConfigProvider?.mergedThemeOverridesRef.value?.common
+        )
+        removeDefaults(overrides, 'common', common)
+        const defaults = resolveTheme(overrides)
+        for (const key of componentKeys) {
+          removeDefaults(overrides, key, defaults[key])
+        }
+      }
+      return overrides
+    }
     function handleInputFileChange(): void {
       const { value: fileInput } = fileInputRef
       if (!fileInput)
@@ -164,8 +220,9 @@ export default defineComponent({
       file
         .text()
         .then((value) => {
-          overridesRef.value = JSON.parse(value)
-          tempOverridesRef.value = JSON.parse(value)
+          const overrides = parseOverrides(value)
+          overridesRef.value = overrides
+          tempOverridesRef.value = cloneDeep(overrides)
         })
         .catch((e) => {
           // eslint-disable-next-line no-alert
@@ -176,12 +233,32 @@ export default defineComponent({
           fileInput.value = ''
         })
     }
-    function handleExportClick(): void {
+    function handleExportClick(full: boolean): void {
+      const overrides = full
+        ? merge(
+            {},
+            theme.value,
+            NConfigProvider?.mergedThemeOverridesRef.value,
+            overridesRef.value
+          )
+        : overridesRef.value
+      if (full) {
+        delete overrides.common.name
+      }
       const url = URL.createObjectURL(
-        new Blob([JSON.stringify(overridesRef.value, undefined, 2)])
+        new Blob([JSON.stringify(overrides, undefined, 2)], {
+          type: 'application/json'
+        })
       )
-      download(url, 'naive-ui-theme-overrides.json')
-      URL.revokeObjectURL(url)
+      try {
+        download(
+          url,
+          full ? 'naive-ui-theme-full.json' : 'naive-ui-theme-overrides.json'
+        )
+      }
+      finally {
+        URL.revokeObjectURL(url)
+      }
     }
     watch(overridesRef, (value) => {
       localStorage['naive-ui-theme-overrides'] = JSON.stringify(value)
@@ -370,7 +447,8 @@ export default defineComponent({
                                   <NButton
                                     block
                                     size="small"
-                                    onClick={this.handleExportClick}
+                                    onClick={() =>
+                                      this.handleExportClick(false)}
                                   >
                                     {{
                                       default: () => this.locale.export
@@ -379,7 +457,18 @@ export default defineComponent({
                                 </>
                               )
                             }}
-                          </NSpace>
+                          </NSpace>,
+                          <NButton
+                            size="small"
+                            onClick={() => this.handleExportClick(true)}
+                            block
+                          >
+                            {{
+                              default: () =>
+                                this.locale.exportFull
+                                ?? enUS.ThemeEditor.exportFull
+                            }}
+                          </NButton>
                         ]
                       }}
                     </NSpace>
@@ -403,8 +492,7 @@ export default defineComponent({
                             })
                             .map((themeKey) => {
                               const componentTheme:
-                                | Record<string, string>
-                                | undefined
+                                Record<string, string> | undefined
                                   = themeKey === 'common'
                                     ? this.themeCommonDefault
                                     : (theme as any)[themeKey]
@@ -416,6 +504,8 @@ export default defineComponent({
                               ).filter((key) => {
                                 return (
                                   key !== 'name'
+                                  // Keep arrays and nested overrides in JSON, out of scalar controls.
+                                  && typeof componentTheme[key] !== 'object'
                                   && key
                                     .toLowerCase()
                                     .includes(varNamePatternLower)
