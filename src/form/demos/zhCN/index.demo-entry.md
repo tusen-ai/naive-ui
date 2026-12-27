@@ -54,6 +54,8 @@ feedback-style.vue
   以下并不是规则的全部用法，如果你想了解更多的用法，请参考 <n-a href="https://github.com/yiminghe/async-validator" target="_blank">async-validator</n-a>。
 </n-alert>
 
+`validator` 和 `asyncValidator` 的第一个参数还包含 `field?: string`。例如，表单项的 `path="user.name"` 时，`rule.field` 为 `"user.name"`。
+
 | 属性 | 类型 | 默认值 | 说明 | 版本 |
 | --- | --- | --- | --- | --- |
 | asyncValidator | `(rule: FormItemRule, value: any, callback: (error?: Error) => void) => void` | `undefined` | 异步校验，支持定义回调函数 |  |

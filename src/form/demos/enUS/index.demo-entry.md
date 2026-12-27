@@ -54,6 +54,8 @@ feedback-style.vue
   The follow table doesn't demostrate all props of rules. If you want to know all the usages, please see <n-a href="https://github.com/yiminghe/async-validator" target="_blank">async-validator</n-a>.
 </n-alert>
 
+In `validator` and `asyncValidator`, the first argument also exposes `field?: string`. For a form item with `path="user.name"`, `rule.field` is `"user.name"`.
+
 | Property | Type | Default | Description | Version |
 | --- | --- | --- | --- | --- |
 | asyncValidator | `(rule: FormItemRule, value: any, callback: (error?: Error) => void) => void` | `undefined` | Asynchronous validation in the form of a callback. |  |

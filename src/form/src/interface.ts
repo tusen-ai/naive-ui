@@ -1,4 +1,5 @@
 import type {
+  InternalRuleItem,
   RuleItem,
   ValidateError,
   ValidateMessages,
@@ -16,7 +17,10 @@ type SetRule<T, R> = T extends (rule: any, ...args: infer K) => infer P
   : never
 
 export type FormItemRuleValidatorParams = Parameters<
-  SetRule<NonNullable<RuleItem['validator']>, FormItemRule>
+  SetRule<
+    NonNullable<RuleItem['validator']>,
+    FormItemRule & Pick<InternalRuleItem, 'field'>
+  >
 >
 
 export type FormItemRuleValidator = (
