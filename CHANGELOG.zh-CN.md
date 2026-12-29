@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-carousel` 在循环播放时拖过首页或末页后反向滑动的问题，关闭 [#6386](https://github.com/tusen-ai/naive-ui/issues/6386)
+
 ## 2.45.3
 
 `2026-08-28`

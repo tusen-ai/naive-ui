@@ -680,12 +680,20 @@ export default defineComponent({
       }
       if (currentIndex !== null && currentIndex !== realIndex) {
         isEffectiveDrag = true
+        const atTarget
+          = previousTranslate - dragOffset === getTranslate(currentIndex)
+        expectedTransitionDirection = currentIndex < realIndex ? -1 : 1
         toRealIndex(currentIndex)
         void nextTick(() => {
-          if (
-            !duplicatedableRef.value
-            || uncontrolledDisplayIndexRef.value !== mergedDisplayIndexRef.value
-          ) {
+          const accepted
+            = uncontrolledDisplayIndexRef.value === mergedDisplayIndexRef.value
+          if (accepted && (atTarget || !speedRef.value)) {
+            // No transitionend will fire to move the duplicate back to the real slide.
+            inTransition = false
+            fixTranslate()
+          }
+          else if (!duplicatedableRef.value || !accepted) {
+            expectedTransitionDirection = 0
             fixTranslate(speedRef.value)
           }
         })
