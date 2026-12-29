@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-cascader` throwing when opening the menu with a CSS variable as `menuColor`, closes [#7433](https://github.com/tusen-ai/naive-ui/issues/7433).
+
 ## 2.45.3
 
 `2026-08-28`
