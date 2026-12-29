@@ -177,6 +177,38 @@ describe('n-date-picker', () => {
     wrapper.unmount()
   })
 
+  it.each(['datetime', 'datetimerange'] as const)(
+    'should confirm %s only once with updateValueOnClose',
+    async (type) => {
+      const onConfirm = vi.fn()
+      const onUpdateValue = vi.fn()
+      const defaultValue: Value
+        = type === 'datetime' ? 1629216000000 : [1629216000000, 1631203200000]
+      const wrapper = mount(NDatePicker, {
+        attachTo: document.body,
+        props: {
+          type,
+          defaultValue,
+          actions: ['confirm'],
+          updateValueOnClose: true,
+          onConfirm,
+          onUpdateValue
+        }
+      })
+
+      await wrapper.find('.n-input').trigger('click')
+      const confirmButton = document.querySelector<HTMLElement>(
+        '.n-date-panel-actions__suffix .n-button'
+      )
+      confirmButton!.click()
+
+      expect(onConfirm).toHaveBeenCalledTimes(1)
+      expect(onUpdateValue).toHaveBeenCalledTimes(1)
+      expect(onUpdateValue.mock.calls[0][0]).toEqual(defaultValue)
+      wrapper.unmount()
+    }
+  )
+
   it('should emit update:value once when clearing datetime picker from panel', async () => {
     const onUpdateValue = vi.fn()
     const wrapper = mount(NDatePicker, {
