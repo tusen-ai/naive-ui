@@ -812,15 +812,12 @@ export default defineComponent({
           }
           break
         case 'ArrowLeft':
-          e.preventDefault()
-          if (mergedShowRef.value && !showSelectMenuRef.value) {
-            move('parent')
-          }
-          break
         case 'ArrowRight':
+          if (showSelectMenuRef.value)
+            break
           e.preventDefault()
-          if (mergedShowRef.value && !showSelectMenuRef.value) {
-            move('child')
+          if (mergedShowRef.value) {
+            move(e.key === 'ArrowLeft' ? 'parent' : 'child')
           }
           break
         case 'Escape':

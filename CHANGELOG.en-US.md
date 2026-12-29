@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-cascader` blocking the left and right arrow keys when editing the filter text, closes [#6934](https://github.com/tusen-ai/naive-ui/issues/6934).
+
 ## 2.45.3
 
 `2026-08-28`

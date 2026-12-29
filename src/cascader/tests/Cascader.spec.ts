@@ -136,6 +136,36 @@ describe('n-cascader', () => {
     wrapper.unmount()
   })
 
+  it.each(['ArrowLeft', 'ArrowRight'])(
+    'should leave %s to the input while filtering',
+    async (key) => {
+      const wrapper = mount(NCascader, {
+        props: {
+          filterable: true,
+          show: true,
+          options: [{ value: 'alpha', label: 'Alpha' }]
+        }
+      })
+      const input = wrapper.get('input')
+      function pressArrow(): boolean {
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true
+        })
+        input.element.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      expect(pressArrow()).toBe(true)
+      await input.setValue('alp')
+      expect(pressArrow()).toBe(false)
+      await input.setValue('')
+      expect(pressArrow()).toBe(true)
+      wrapper.unmount()
+    }
+  )
+
   it('should work with `default-value` prop', async () => {
     const wrapper = mount(NCascader, {
       props: { options: getOptions(), defaultValue: 'l-1-1-2' }
