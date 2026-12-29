@@ -49,6 +49,7 @@ Naive-ui 通过使用 `n-config-provider` 调整语言，默认情况下所有�
 | 南非荷兰语（南非）         | afZA  | dateAfZA  |        |
 | 阿姆哈拉语（埃塞俄比亚）   | amET  | dateAmET  |        |
 | 阿拉伯语                   | arDZ  | dateArDZ  | 2.34.0 |
+| 阿拉伯语（埃及）               | arEG  | dateArEG  |        |
 | 阿塞拜疆语                 | azAZ  | dateAzAZ  | 2.39.0 |
 | 白俄罗斯语（白俄罗斯）     | beBY  | dateBeBY  |        |
 | 保加利亚语（保加利亚）     | bgBG  | dateBgBG  |        |

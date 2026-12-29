@@ -433,6 +433,7 @@ describe('locale', () => {
     const localePairs = [
       ['afZA', 'dateAfZA'],
       ['amET', 'dateAmET'],
+      ['arEG', 'dateArEG'],
       ['beBY', 'dateBeBY'],
       ['bgBG', 'dateBgBG'],
       ['bnBD', 'dateBnBD'],

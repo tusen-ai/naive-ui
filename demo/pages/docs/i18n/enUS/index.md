@@ -49,6 +49,7 @@ The following list is sorted by 'Config' column.
 | Afrikaans (South Africa)     | afZA   | dateAfZA    |         |
 | Amharic (Ethiopia)           | amET   | dateAmET    |         |
 | Arabic (العربية)             | arDZ   | dateArDZ    | 2.34.0  |
+| Arabic (Egypt)               | arEG   | dateArEG    |         |
 | Azerbaijani (Azərbaycanca)   | azAZ   | dateAzAZ    | 2.39.0  |
 | Belarusian (Belarus)         | beBY   | dateBeBY    |         |
 | Bulgarian (Bulgaria)         | bgBG   | dateBgBG    |         |
