@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-carousel` reversing direction after a drag past the first or last slide in loop mode, closes [#6386](https://github.com/tusen-ai/naive-ui/issues/6386).
+
 ## 2.45.3
 
 `2026-08-28`
