@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-cascader` 使用 CSS 变量设置 `menuColor` 时打开菜单报错的问题，关闭 [#7433](https://github.com/tusen-ai/naive-ui/issues/7433)
+
 ## 2.45.3
 
 `2026-08-28`

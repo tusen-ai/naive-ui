@@ -40,6 +40,22 @@ describe('n-cascader', () => {
     mount(NCascader)
   })
 
+  it('should open the menu when menuColor is a CSS variable', async () => {
+    const menuColor = 'var(--custom-menu-color)'
+    const wrapper = mount(NCascader, {
+      attachTo: document.body,
+      global: { stubs: { transition: false } },
+      props: { themeOverrides: { menuColor } }
+    })
+    await wrapper.get('.n-base-selection').trigger('click')
+    const menu = document.querySelector<HTMLElement>('.n-cascader-menu')!
+    expect(menu.style.getPropertyValue('--n-menu-color')).toBe(menuColor)
+    expect(menu.style.getPropertyValue('--n-menu-mask-color')).toBe(
+      'rgb(from var(--n-menu-color) r g b / 0.75)'
+    )
+    wrapper.unmount()
+  })
+
   it('should work with `disabled` prop', async () => {
     const wrapper = mount(NCascader)
     expect(wrapper.find('.n-base-selection').classes()).not.toContain(

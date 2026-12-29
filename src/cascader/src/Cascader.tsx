@@ -1046,7 +1046,9 @@ export default defineComponent({
         '--n-option-color-hover': optionColorHover,
         '--n-option-check-mark-color': optionCheckMarkColor,
         '--n-option-arrow-color': optionArrowColor,
-        '--n-menu-mask-color': changeColor(menuColor, { alpha: 0.75 }),
+        '--n-menu-mask-color': menuColor.includes('var(')
+          ? 'rgb(from var(--n-menu-color) r g b / 0.75)'
+          : changeColor(menuColor, { alpha: 0.75 }),
         '--n-loading-color': loadingColor
       }
     })
