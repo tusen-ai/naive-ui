@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-cascader` 输入筛选词后无法使用左右方向键移动光标的问题，关闭 [#6934](https://github.com/tusen-ai/naive-ui/issues/6934)
+
 ## 2.45.3
 
 `2026-08-28`

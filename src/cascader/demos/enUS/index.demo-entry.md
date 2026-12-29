@@ -36,7 +36,7 @@ status.vue
 | disabled-field | `string` | `'disabled'` | The disabled field in `CascaderOption`. | 2.32.2 |
 | ellipsis-tag-popover-props | `PopoverProps` | `undefined` | `popover` props of the preview ellipsis tag. | 2.37.0 |
 | expand-trigger | `'click' \| 'hover'` | `'click'` | If `remote` is set, `'hover'` won't work. |  |
-| filterable | `boolean` | `false` | Note: If `remote` is set, this won't have any effect. |  |
+| filterable | `boolean` | `false` | While the filter contains text, the left and right arrow keys move the caret. This option has no effect when `remote` is set. |  |
 | filter | `(pattern: string, option: CascaderOption, path: CascaderOption[]) => boolean` | A string based filter algorithm. | Filter function of the cascader. |  |
 | filter-menu-props | `HTMLAttributes` | `undefined` | The filter menu's dom props. | 2.27.0 |
 | get-column-style | `(detail: { level: number }) => string \| object` | `undefined` | Function that resolves column style. `level` starts from `0`. | 2.38.2 |
