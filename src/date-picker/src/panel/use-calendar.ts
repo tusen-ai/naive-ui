@@ -464,7 +464,7 @@ function useCalendar(
   }
   function closeCalendar(): void {
     if (props.active) {
-      panelCommon.doClose()
+      panelCommon.doClose(true)
     }
   }
   function nextYear(): void {

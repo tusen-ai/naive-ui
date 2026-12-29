@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-date-picker` 开启 `update-value-on-close` 后点击确认会触发两次 `update:value` 和 `confirm` 事件的问题，关闭 [#7290](https://github.com/tusen-ai/naive-ui/issues/7290)
+
 ## 2.45.3
 
 `2026-08-28`

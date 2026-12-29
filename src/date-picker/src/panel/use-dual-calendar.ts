@@ -470,12 +470,12 @@ function useDualCalendar(
       return
     }
     panelCommon.doConfirm()
-    closeCalendar()
+    closeCalendar(true)
   }
-  function closeCalendar(): void {
+  function closeCalendar(disableUpdateOnClose = false): void {
     isSelectingRef.value = false
     if (props.active) {
-      panelCommon.doClose()
+      panelCommon.doClose(disableUpdateOnClose)
     }
   }
   function changeStartDateTime(time: number): void {
