@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-form-item` 的标签位于左侧时与 `n-checkbox-group` 垂直不对齐的问题，关闭 [#8284](https://github.com/tusen-ai/naive-ui/issues/8284)
+
 ## 2.45.3
 
 `2026-08-28`
