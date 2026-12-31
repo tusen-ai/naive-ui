@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix untranslated `weekPlaceholder` and wrong `tipDownload` in frFR locale.
+
 ## 2.45.3
 
 `2026-08-28`
