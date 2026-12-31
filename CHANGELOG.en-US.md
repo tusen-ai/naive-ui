@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix the vertical alignment of `n-checkbox-group` when the `n-form-item` label is on the left, closes [#8284](https://github.com/tusen-ai/naive-ui/issues/8284).
+
 ## 2.45.3
 
 `2026-08-28`

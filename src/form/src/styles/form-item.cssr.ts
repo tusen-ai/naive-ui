@@ -1,5 +1,5 @@
 import { fadeDownTransition } from '../../../_styles/transitions/fade-down.cssr'
-import { c, cB, cE, cM } from '../../../_utils/cssr'
+import { c, cB, cCB, cE, cM, prefix } from '../../../_utils/cssr'
 
 // vars:
 // --n-line-height
@@ -64,6 +64,17 @@ export default cB('form-item', `
     grid-template-rows: auto 1fr;
     align-items: flex-start;
   `, [
+    c(
+      ({ props: { bPrefix: b = prefix } }) =>
+        `&:has(> ${b}form-item-label + ${b}form-item-blank > ${b}checkbox-group:only-child > ${b}checkbox:first-child)`,
+      'align-items: baseline;',
+      [
+        cCB('form-item-label', 'line-height: inherit;'),
+        cCB('form-item-blank', [
+          cCB('checkbox-group', 'font-size: var(--n-label-font-size);')
+        ])
+      ]
+    ),
     cB('form-item-label', `
       display: grid;
       grid-template-columns: 1fr auto;
