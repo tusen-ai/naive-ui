@@ -42,7 +42,7 @@ const frFR: NLocale = {
     monthPlaceholder: 'Sélectionner le mois',
     yearPlaceholder: 'Sélectionner l\'année',
     quarterPlaceholder: 'Sélectionner le trimestre',
-    weekPlaceholder: 'Select Week',
+    weekPlaceholder: 'Sélectionner la semaine',
     startDatePlaceholder: 'Date de début',
     endDatePlaceholder: 'Date de fin',
     startDatetimePlaceholder: 'Date et heure de début',
@@ -119,7 +119,7 @@ const frFR: NLocale = {
     tipClockwise: 'Sens horaire',
     tipZoomOut: 'Dézoomer',
     tipZoomIn: 'Zoomer',
-    tipDownload: 'Descargar',
+    tipDownload: 'Télécharger',
     tipClose: 'Fermer (Échap.)',
     tipOriginalSize: 'Zoom à la taille originale'
   },
