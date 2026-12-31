@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 frFR 语言包中 `weekPlaceholder` 未翻译、`tipDownload` 翻译错误的问题
+
 ## 2.45.3
 
 `2026-08-28`
